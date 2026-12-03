@@ -87,6 +87,9 @@
                 <h1>Basic Information</h1>
                 <div id="team-info"></div>
 
+                <h1>Trophy Case</h1>
+                <div id="trophy-case" class="trophy-case"></div>
+
                 <h1>Biography</h1>
                 <p>
                     The Red Army entered the league in its inaugural season in 2013 and remains one of only two teams to have participated in every 
@@ -205,6 +208,7 @@
             RFL.ready.then(function () {
                 RFL.renderTeamHeader(document.getElementById('team-meta'), 'redArmy');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'redArmy');
+                RFL.renderTrophyCase(document.getElementById('trophy-case'), 'redArmy');
                 RFL.renderRoster(document.getElementById('team-roster'), 'redArmy');
             });
         </script>

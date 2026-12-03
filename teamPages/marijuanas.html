@@ -40,6 +40,9 @@
                 <h1>Basic Information</h1>
                 <div id="team-info"></div>
 
+                <h1>Trophy Case</h1>
+                <div id="trophy-case" class="trophy-case"></div>
+
                 <h1>Biography</h1>
                 <p>
                     The Maryland Marijuanas entered the RFL in 2016 and immediately made their presence felt with one of the most impressive debut seasons in league 
@@ -146,6 +149,7 @@
             RFL.ready.then(function () {
                 RFL.renderTeamHeader(document.getElementById('team-meta'), 'marijuanas');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'marijuanas');
+                RFL.renderTrophyCase(document.getElementById('trophy-case'), 'marijuanas');
                 RFL.renderRoster(document.getElementById('team-roster'), 'marijuanas');
             });
         </script>

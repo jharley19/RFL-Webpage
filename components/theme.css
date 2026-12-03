@@ -221,6 +221,10 @@ body > section > #nav {
     padding: 22px 24px;
     font-size: .95rem;
     line-height: 1.75;
+    /* Sticky sidebars taller than the window scroll on their own, or their bottom is unreachable */
+    max-height: calc(100vh - 92px);
+    overflow-y: auto;
+    scrollbar-width: thin;
 }
 
 body > section > aside h3,
@@ -273,7 +277,7 @@ body > section > article h1::after {
     body > section > aside,
     body > section > nav,
     body > section > #aside,
-    body > section > #nav { position: static; width: 100%; flex-basis: auto; text-align: left; }
+    body > section > #nav { position: static; width: 100%; flex-basis: auto; text-align: left; max-height: none; overflow: visible; }
     body > section > article,
     body > section > #article { width: 100%; padding: 22px 18px; }
 }
@@ -320,6 +324,116 @@ tr:hover td { background-color: var(--rfl-red-soft); }
 @media (max-width: 700px) {
     table { display: block; overflow-x: auto; max-width: calc(100% - 16px); -webkit-overflow-scrolling: touch; }
     th, td { white-space: nowrap; }
+}
+
+/* ---------- Standings ---------- */
+.year-jump {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    max-width: 900px;
+    margin: 0 auto 8px;
+    padding: 0 16px;
+}
+.year-jump a {
+    padding: 4px 11px;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--rfl-navy);
+    background: var(--rfl-surface);
+    border: 1px solid var(--rfl-line);
+    border-radius: 999px;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+}
+.year-jump a:hover { background: var(--rfl-navy); color: #fff; }
+table.standings { width: min(900px, calc(100% - 32px)); scroll-margin-top: 70px; }
+.standings caption {
+    caption-side: top;
+    padding: 0 0 10px;
+    font-family: var(--rfl-head);
+    font-size: 1.3rem;
+    letter-spacing: .04em;
+    text-align: left;
+    color: var(--rfl-navy);
+}
+.standings abbr { text-decoration: none; border: 0; cursor: help; }
+.standings th:first-child, .standings td:first-child { width: 1%; text-align: center; }
+.standings td:nth-child(2) { font-weight: 600; }
+.standings th:nth-child(n+3), .standings td:nth-child(n+3) { text-align: right; }
+.standings tr:nth-child(2) td { background: #fff4cf; }
+.standings tr:nth-child(2) td:first-child::before { content: "\1F3C6\00a0"; }
+.th-short { display: none; }
+.st-team { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.st-team a { color: inherit; text-decoration: none; }
+.st-team a:hover { color: var(--rfl-red); text-decoration: underline; }
+.st-logo {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    object-fit: cover;
+    background: #fff;
+    border: 1px solid var(--rfl-line);
+}
+.st-logo.is-emblem { object-fit: contain; padding: 2px; box-sizing: border-box; }
+
+/* Home page team lists (standings, draft order, champions) */
+ol.team-list { list-style: none; margin: 0 0 18px; padding: 0; }
+.team-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--rfl-line);
+    text-align: left;
+}
+.team-list li:last-child { border-bottom: 0; }
+.team-list .tl-rank {
+    flex: none;
+    min-width: 22px;
+    font-weight: 700;
+    color: var(--rfl-muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.team-list .tl-name { min-width: 0; }
+.team-list .st-logo { width: 28px; height: 28px; }
+.team-list.is-champs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    column-gap: 24px;
+}
+.team-list.is-champs li:last-child { border-bottom: 1px solid var(--rfl-line); }
+.team-list.is-champs .tl-rank { min-width: 40px; color: var(--rfl-red); }
+.tl-head { margin: 18px 0 6px; }
+.st-logo.is-initials {
+    display: inline-grid;
+    place-items: center;
+    font-size: .68rem;
+    font-weight: 700;
+    color: var(--rfl-muted);
+    background: var(--rfl-zebra);
+    border-style: dashed;
+}
+
+@media (max-width: 700px) {
+    table.standings { display: table; width: calc(100% - 24px); max-width: none; font-size: .85rem; }
+    .standings caption { font-size: 1.1rem; padding-left: 2px; }
+    .standings th, .standings td { white-space: normal; padding: 8px 6px; }
+    .standings th { font-size: .68rem; letter-spacing: .02em; }
+    .standings td:first-child, .standings td:nth-child(n+3) { white-space: nowrap; }
+    .standings td:nth-child(n+3) { font-size: .78rem; }
+    .st-team { gap: 7px; }
+    .st-logo { width: 24px; height: 24px; border-radius: 5px; }
+    .standings tr:nth-child(2) td:first-child::before { content: none; }
+    .th-full { display: none; }
+    .th-short { display: inline; }
+}
+/* Phones: the record already says it, so drop Win % to give team names room */
+@media (max-width: 500px) {
+    .standings th:nth-child(4), .standings td:nth-child(4) { display: none; }
 }
 
 /* Old 20px navy <hr> dividers become a slim accent rule */

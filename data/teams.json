@@ -17,7 +17,8 @@
       "awards": [
         "2025 Best Undrafted Pickup",
         "2025 Panzerkampfwagen Bowl Survivor",
-        "2025 Best Draft 2024 Best Undrafted Pickup",
+        "2025 Best Draft",
+        "2024 Best Undrafted Pickup",
         "2023 Best Undrafted Pickup (Dynasty)",
         "2021 Comeback Player of the Year",
         "2021 Biggest Trade Rape",
@@ -46,19 +47,58 @@
       "losses": 84,
       "playoffPct": "62%",
       "finishes": [
-        "1st",
-        "2nd",
-        "1st",
-        "3rd",
-        "1st",
-        "3rd",
-        "6th",
-        "9th",
-        "2nd",
-        "2nd",
-        "8th",
-        "6th",
-        "9th"
+        {
+          "year": 2013,
+          "place": "1st"
+        },
+        {
+          "year": 2014,
+          "place": "2nd"
+        },
+        {
+          "year": 2015,
+          "place": "1st"
+        },
+        {
+          "year": 2016,
+          "place": "3rd"
+        },
+        {
+          "year": 2017,
+          "place": "1st"
+        },
+        {
+          "year": 2018,
+          "place": "3rd"
+        },
+        {
+          "year": 2019,
+          "place": "6th"
+        },
+        {
+          "year": 2020,
+          "place": "9th"
+        },
+        {
+          "year": 2021,
+          "place": "2nd"
+        },
+        {
+          "year": 2022,
+          "place": "2nd"
+        },
+        {
+          "year": 2023,
+          "place": "8th"
+        },
+        {
+          "year": 2024,
+          "place": "6th"
+        },
+        {
+          "year": 2025,
+          "place": "9th"
+        }
       ],
       "roster": [
         {
@@ -157,19 +197,58 @@
       "losses": 112,
       "playoffPct": "15%",
       "finishes": [
-        "4th",
-        "5th",
-        "5th",
-        "5th",
-        "4th",
-        "6th",
-        "9th",
-        "10th",
-        "9th",
-        "5th",
-        "5th",
-        "8th",
-        "6th"
+        {
+          "year": 2013,
+          "place": "4th"
+        },
+        {
+          "year": 2014,
+          "place": "5th"
+        },
+        {
+          "year": 2015,
+          "place": "5th"
+        },
+        {
+          "year": 2016,
+          "place": "5th"
+        },
+        {
+          "year": 2017,
+          "place": "4th"
+        },
+        {
+          "year": 2018,
+          "place": "6th"
+        },
+        {
+          "year": 2019,
+          "place": "9th"
+        },
+        {
+          "year": 2020,
+          "place": "10th"
+        },
+        {
+          "year": 2021,
+          "place": "9th"
+        },
+        {
+          "year": 2022,
+          "place": "5th"
+        },
+        {
+          "year": 2023,
+          "place": "5th"
+        },
+        {
+          "year": 2024,
+          "place": "8th"
+        },
+        {
+          "year": 2025,
+          "place": "6th"
+        }
       ],
       "roster": [
         {
@@ -236,7 +315,7 @@
         2019
       ],
       "awards": [
-        "2025 Toes Bowl Champion",
+        "2025 Toes Bowl Winner",
         "2025 Best Undrafted Pickup (Dynasty)",
         "2024 Best Week Performance",
         "2024 Comeback Player of the Year",
@@ -249,22 +328,52 @@
         "2019 Regular Season First Place",
         "2019 Biggest Draft Steal",
         "2017 Best Player Performance",
-        "2017 Toes Bowl Champion"
+        "2017 Toes Bowl Winner"
       ],
       "wins": 90,
       "losses": 73,
       "playoffPct": "50%",
       "finishes": [
-        "2nd",
-        "5th",
-        "1st",
-        "1st",
-        "8th",
-        "4th",
-        "7th",
-        "9th",
-        "2nd",
-        "5th"
+        {
+          "year": 2013,
+          "place": "2nd"
+        },
+        {
+          "year": 2017,
+          "place": "5th"
+        },
+        {
+          "year": 2018,
+          "place": "1st"
+        },
+        {
+          "year": 2019,
+          "place": "1st"
+        },
+        {
+          "year": 2020,
+          "place": "8th"
+        },
+        {
+          "year": 2021,
+          "place": "4th"
+        },
+        {
+          "year": 2022,
+          "place": "7th"
+        },
+        {
+          "year": 2023,
+          "place": "9th"
+        },
+        {
+          "year": 2024,
+          "place": "2nd"
+        },
+        {
+          "year": 2025,
+          "place": "5th"
+        }
       ],
       "roster": [
         {
@@ -360,15 +469,42 @@
       "losses": 86,
       "playoffPct": "33%",
       "finishes": [
-        "6th",
-        "10th",
-        "8th",
-        "1st",
-        "8th",
-        "10th",
-        "2nd",
-        "4th",
-        "10th"
+        {
+          "year": 2017,
+          "place": "6th"
+        },
+        {
+          "year": 2018,
+          "place": "10th"
+        },
+        {
+          "year": 2019,
+          "place": "8th"
+        },
+        {
+          "year": 2020,
+          "place": "1st"
+        },
+        {
+          "year": 2021,
+          "place": "8th"
+        },
+        {
+          "year": 2022,
+          "place": "10th"
+        },
+        {
+          "year": 2023,
+          "place": "2nd"
+        },
+        {
+          "year": 2024,
+          "place": "4th"
+        },
+        {
+          "year": 2025,
+          "place": "10th"
+        }
       ],
       "roster": [
         {
@@ -448,8 +584,9 @@
       "awards": [
         "2025 Best Week Performance",
         "2025 Biggest Draft Steal (Dynasty)",
-        "2024 Toes Bowl Champion",
-        "2024 Biggest Trade Rape (Dynasty) 2023 Best Week Performance",
+        "2024 Toes Bowl Winner",
+        "2024 Biggest Trade Rape (Dynasty)",
+        "2023 Best Week Performance",
         "2022 Best Player Performance",
         "2021 First Place Regular Season",
         "2021 Most Points For",
@@ -461,16 +598,46 @@
       "losses": 77,
       "playoffPct": "60%",
       "finishes": [
-        "4th",
-        "8th",
-        "8th",
-        "2nd",
-        "3rd",
-        "3rd",
-        "6th",
-        "4th",
-        "5th",
-        "1st"
+        {
+          "year": 2016,
+          "place": "4th"
+        },
+        {
+          "year": 2017,
+          "place": "8th"
+        },
+        {
+          "year": 2018,
+          "place": "8th"
+        },
+        {
+          "year": 2019,
+          "place": "2nd"
+        },
+        {
+          "year": 2020,
+          "place": "3rd"
+        },
+        {
+          "year": 2021,
+          "place": "3rd"
+        },
+        {
+          "year": 2022,
+          "place": "6th"
+        },
+        {
+          "year": 2023,
+          "place": "4th"
+        },
+        {
+          "year": 2024,
+          "place": "5th"
+        },
+        {
+          "year": 2025,
+          "place": "1st"
+        }
       ],
       "roster": [
         {
@@ -574,15 +741,42 @@
       "losses": 71,
       "playoffPct": "44%",
       "finishes": [
-        "7th",
-        "5th",
-        "10th",
-        "2nd",
-        "1st",
-        "3rd",
-        "10th",
-        "7th",
-        "4th"
+        {
+          "year": 2017,
+          "place": "7th"
+        },
+        {
+          "year": 2018,
+          "place": "5th"
+        },
+        {
+          "year": 2019,
+          "place": "10th"
+        },
+        {
+          "year": 2020,
+          "place": "2nd"
+        },
+        {
+          "year": 2021,
+          "place": "1st"
+        },
+        {
+          "year": 2022,
+          "place": "3rd"
+        },
+        {
+          "year": 2023,
+          "place": "10th"
+        },
+        {
+          "year": 2024,
+          "place": "7th"
+        },
+        {
+          "year": 2025,
+          "place": "4th"
+        }
       ],
       "roster": [
         {
@@ -678,14 +872,38 @@
       "losses": 65,
       "playoffPct": "50%",
       "finishes": [
-        "4th",
-        "4th",
-        "5th",
-        "10th",
-        "9th",
-        "3rd",
-        "3rd",
-        "8th"
+        {
+          "year": 2018,
+          "place": "4th"
+        },
+        {
+          "year": 2019,
+          "place": "4th"
+        },
+        {
+          "year": 2020,
+          "place": "5th"
+        },
+        {
+          "year": 2021,
+          "place": "10th"
+        },
+        {
+          "year": 2022,
+          "place": "9th"
+        },
+        {
+          "year": 2023,
+          "place": "3rd"
+        },
+        {
+          "year": 2024,
+          "place": "3rd"
+        },
+        {
+          "year": 2025,
+          "place": "8th"
+        }
       ],
       "roster": [
         {
@@ -769,8 +987,10 @@
       "awards": [
         "2025 Best Player Performance",
         "2025 First Place Regular Season",
-        "2025 Biggest Draft Steal 2024 Best Player Performance",
-        "2024 Panzerkampfwagen Bowl Survivor 2023 Best Draft",
+        "2025 Biggest Draft Steal",
+        "2024 Best Player Performance",
+        "2024 Panzerkampfwagen Bowl Survivor",
+        "2023 Best Draft",
         "2022 Worst Draft",
         "2022 Biggest Trade Rape",
         "2021 Toes Bowl Winner",
@@ -782,14 +1002,38 @@
       "losses": 65,
       "playoffPct": "38%",
       "finishes": [
-        "9th",
-        "5th",
-        "7th",
-        "5th",
-        "4th",
-        "1st",
-        "9th",
-        "3rd"
+        {
+          "year": 2018,
+          "place": "9th"
+        },
+        {
+          "year": 2019,
+          "place": "5th"
+        },
+        {
+          "year": 2020,
+          "place": "7th"
+        },
+        {
+          "year": 2021,
+          "place": "5th"
+        },
+        {
+          "year": 2022,
+          "place": "4th"
+        },
+        {
+          "year": 2023,
+          "place": "1st"
+        },
+        {
+          "year": 2024,
+          "place": "9th"
+        },
+        {
+          "year": 2025,
+          "place": "3rd"
+        }
       ],
       "roster": [
         {
@@ -881,14 +1125,38 @@
       "losses": 76,
       "playoffPct": "38%",
       "finishes": [
-        "7th",
-        "7th",
-        "4th",
-        "6th",
-        "1st",
-        "7th",
-        "10th",
-        "2nd"
+        {
+          "year": 2014,
+          "place": "7th"
+        },
+        {
+          "year": 2015,
+          "place": "7th"
+        },
+        {
+          "year": 2020,
+          "place": "4th"
+        },
+        {
+          "year": 2021,
+          "place": "6th"
+        },
+        {
+          "year": 2022,
+          "place": "1st"
+        },
+        {
+          "year": 2023,
+          "place": "7th"
+        },
+        {
+          "year": 2024,
+          "place": "10th"
+        },
+        {
+          "year": 2025,
+          "place": "2nd"
+        }
       ],
       "roster": [
         {
@@ -984,11 +1252,26 @@
       "losses": 43,
       "playoffPct": "20%",
       "finishes": [
-        "7th",
-        "8th",
-        "6th",
-        "1st",
-        "7th"
+        {
+          "year": 2021,
+          "place": "7th"
+        },
+        {
+          "year": 2022,
+          "place": "8th"
+        },
+        {
+          "year": 2023,
+          "place": "6th"
+        },
+        {
+          "year": 2024,
+          "place": "1st"
+        },
+        {
+          "year": 2025,
+          "place": "7th"
+        }
       ],
       "roster": [
         {

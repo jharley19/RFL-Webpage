@@ -39,6 +39,9 @@
                 <h1>Basic Information</h1>
                 <div id="team-info"></div>
 
+                <h1>Trophy Case</h1>
+                <div id="trophy-case" class="trophy-case"></div>
+
                 <h1>Biography</h1>
                 <p>
                     Sleepy Nick first entered the RFL in 2014 and immediately established a reputation for indifference. The team made little effort to improve its 
@@ -122,6 +125,7 @@
             RFL.ready.then(function () {
                 RFL.renderTeamHeader(document.getElementById('team-meta'), 'sleepyNick');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'sleepyNick');
+                RFL.renderTrophyCase(document.getElementById('trophy-case'), 'sleepyNick');
                 RFL.renderRoster(document.getElementById('team-roster'), 'sleepyNick');
             });
         </script>

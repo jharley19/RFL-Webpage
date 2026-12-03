@@ -38,6 +38,9 @@
                 <h1>Basic Information</h1>
                 <div id="team-info"></div>
 
+                <h1>Trophy Case</h1>
+                <div id="trophy-case" class="trophy-case"></div>
+
                 <h1>Biography</h1>
                 <p>
                     Gruden’s Plan entered the league in 2017 with a chip on their shoulder and something to prove. However, they quickly realized that they may have been in over 
@@ -135,6 +138,7 @@
             RFL.ready.then(function () {
                 RFL.renderTeamHeader(document.getElementById('team-meta'), 'grudensPlan');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'grudensPlan');
+                RFL.renderTrophyCase(document.getElementById('trophy-case'), 'grudensPlan');
                 RFL.renderRoster(document.getElementById('team-roster'), 'grudensPlan');
             });
         </script>
