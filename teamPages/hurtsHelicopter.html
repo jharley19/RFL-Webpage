@@ -1,24 +1,23 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-team="hurtsHelicopter">
 <head>
     <title>The Hurts Helicopter</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../components/theme.css">
+    <link rel="stylesheet" href="./team-colors.css">
 </head>
 
 <body>
-    <header>
-        <div class="container">
-            <img src=".\zane background.png" width="100%" />
-
-           <!--<div class="top-left">
-                <h1 style="font-size:30px;">The Hurts Helicopter</h1>
-                2nd place
-                <br />13-3-0
-
-            </div>-->
-
+    <header class="team-hero" style="--team-logo: url('./teamLogos/hurtsHelicopterLogo.png')">
+        <div class="team-hero-inner">
+            <div class="team-badge is-photo"><img src="./teamLogos/hurtsHelicopterLogo.png" alt="The Hurts Helicopter logo"></div>
+            <div class="team-hero-text">
+                <p class="team-eyebrow">RFL Franchise</p>
+                <h1 class="team-name">The Hurts Helicopter</h1>
+                <ul class="team-meta" id="team-meta" aria-label="Team summary"></ul>
+            </div>
         </div>
     </header>
 
@@ -27,8 +26,7 @@
             window.pageVideosLabel = "Team Videos";
             window.pageVideosContent = `<a href="https://youtu.be/QU7HfqTXoiI">The Wentz Wagon's 2020 Press Conference</a>`;
         </script>
-        <div id="topnav-container"></div>
-        <script src="nav.js"></script>
+        <script src="../components/sidenav.js"></script>
         <nav id="nav">
 
             <h3>Roster</h3>
@@ -97,26 +95,11 @@
                 In a high-scoring showdown, they exploded for 176.52 points, fueled by massive performances from Jared Goff, Trey McBride, and TreVeyon Henderson, securing their first playoff berth since 2022. 
                 In the first round, they faced Sleepy Nick, who had eliminated them in 2022. Unfortunately, history repeated itself, as disappointing games from McBride and Henderson led to another heartbreaking 
                 playoff loss. The Hurts Helicopter finished 4th, closing the season with renewed optimism after finally returning to the postseason.
+        </article>
     </section>
 
-    <script>
-        window.onscroll = function() {myFunction()};
 
-        var navbar = document.getElementsByClassName("topnav").item(0);
-        var sticky = navbar.offsetTop;
-
-        function myFunction() {
-        if (window.pageYOffset >= sticky) {
-        navbar.classList.add("sticky")
-        } else {
-        navbar.classList.remove("sticky");
-        }
-        }
-    </script>
-
-    <footer>
-        <p><a href="./index.html"><img src=".\RFL LOGO.png" width="100px" /></a></p>
-    </footer>
+    <script src="../components/footer.js"></script>
 
 
     </p>
@@ -124,6 +107,7 @@
 <script src="../data/teams.js"></script>
         <script>
             RFL.ready.then(function () {
+                RFL.renderTeamHeader(document.getElementById('team-meta'), 'hurtsHelicopter');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'hurtsHelicopter');
                 RFL.renderRoster(document.getElementById('team-roster'), 'hurtsHelicopter');
             });

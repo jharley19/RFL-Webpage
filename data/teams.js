@@ -44,6 +44,21 @@
                 row('Playoff Percentage', t.playoffPct) +
                 row('Finshes', list(t.finishes)) + '</p>';
         },
+        // Stat chips under the team name in the team page header
+        renderTeamHeader: function (el, id) {
+            var t = RFL.team(id);
+            if (!el || !t) { return; }
+            var chip = function (label, val, cls) {
+                return '<li' + (cls ? ' class="' + cls + '"' : '') + '><span>' + label + '</span>' + val + '</li>';
+            };
+            var titles = t.championships || [];
+            el.innerHTML =
+                chip('Est.', t.yearJoined) +
+                chip('Owner', t.owner) +
+                chip('Record', t.wins + '&ndash;' + t.losses + ' (' + pct(t) + ')') +
+                chip('Titles', titles.length ? '&#127942; ' + titles.join(', ') : '0', titles.length ? 'is-champ' : '') +
+                chip('Playoffs', t.playoffPct);
+        },
         renderRoster: function (el, id) {
             var t = RFL.team(id);
             if (!t) { return; }

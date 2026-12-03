@@ -37,107 +37,11 @@
                 padding: 0;
             }
 
-        /* Style the footer */
-        footer {
-            background-color: midnightblue;
-            padding: 10px;
-            text-align: center;
-            color: white;
-        }
-
         .topleft {
             position: absolute;
             top: 40px;
             left: 144px;
             font-size: 18px;
-        }
-
-        /* Style the top navigation bar */
-        .topnav {
-            background-color: #333;
-            min-height: 48px;
-        }
-
-            /* Style the topnav links */
-            .topnav a {
-                float: left;
-                display: block;
-                color: #f2f2f2;
-                text-align: center;
-                padding: 14px 16px;
-                text-decoration: none;
-            }
-
-                /* Change color on hover */
-                .topnav a:hover {
-                    background-color: red;
-                    color: black;
-                }
-
-        ul {
-            list-style-type: none;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background-color: black;
-        }
-
-        li {
-            float: left;
-        }
-
-        .dropdown {
-            float: left;
-            overflow: hidden;
-        }
-
-            .dropdown .dropbtn {
-                font-size: 16px;
-                border: none;
-                outline: none;
-                padding: 14px 16px;
-                background-color: black;
-                font-family: inherit;
-                margin: 0;
-            }
-
-            .navbar a:hover, .dropdown:hover .dropbtn {
-                background-color: red;
-            }
-
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            background-color: #f9f9f9;
-            min-width: 160px;
-            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-            z-index: 1;
-        }
-
-            .dropdown-content a {
-                float: none;
-                color: black;
-                padding: 12px 16px;
-                text-decoration: none;
-                display: block;
-                text-align: left;
-            }
-
-                .dropdown-content a:hover {
-                    background-color: #ddd;
-                }
-
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
-
-
-        /* Responsive layout - when the screen is less than 400px wide, make the navigation links stack on top of each other instead of next to each other */
-        @media screen and (max-width: 400px) {
-            .topnav a {
-                float: none;
-                width: 100%;
-            }
         }
 
         /* Responsive layout - makes the two columns/boxes stack on top of each other instead of next to each other, on small screens */
@@ -154,7 +58,6 @@
             border: solid;
             border-block-color: black;
         }
-
 
         td, th {
             border: 1px solid #dddddd;
@@ -178,16 +81,6 @@
             border-block-color: black;
         }
 
-        .sticky {
-            position: fixed;
-            top: 0;
-            width: 99.6%;
-        }
-
-            .sticky + .article {
-                padding-top: 60px;
-            }
-
         main.records { max-width: 1400px; margin: 0 auto; padding: 16px; }
         main.records section { margin-bottom: 28px; }
         main.records h2 { background: midnightblue; color: white; margin: 0 0 12px; padding: 10px 16px; font-size: 20px; border-radius: 4px; }
@@ -204,6 +97,7 @@
         @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 600px) { .grid { grid-template-columns: minmax(0, 1fr); } }
     </style>
+    <link rel="stylesheet" href="../components/theme.css">
 </head>
 
 <body>
@@ -214,8 +108,7 @@
     </header>
 
 
-    <div id="topnav-container"></div>
-    <script src="nav.js"></script>
+    <script src="../components/sidenav.js"></script>
 
 
     <main class="records">
@@ -458,52 +351,52 @@
                     <td>14</td>
                 </tr>
                 <tr>
-                    <td>3. The Hurts Helicopter</td>
+                    <td>3. Wack Attacks</td>
+                    <td>217.04</td>
+                    <td>2026</td>
+                    <td>10</td>
+                </tr>
+                <tr>
+                    <td>4. The Hurts Helicopter</td>
                     <td>205.96</td>
                     <td>2022</td>
                     <td>11</td>
                 </tr>
                 <tr>
-                    <td>4. Gruden's Plan</td>
+                    <td>5. Gruden's Plan</td>
                     <td>201.80</td>
                     <td>2020</td>
                     <td>3</td>
                 </tr>
                 <tr>
-                    <td>5. The Hurts Helicopter</td>
+                    <td>6. The Hurts Helicopter</td>
                     <td>200.50</td>
                     <td>2023</td>
                     <td>3</td>
                 </tr>
                 <tr>
-                    <td>6. Wack Attacks</td>
+                    <td>7. Wack Attacks</td>
                     <td>200.14</td>
                     <td>2021</td>
                     <td>14</td>
                 </tr>
                 <tr>
-                    <td>7. Big Ounce</td>
+                    <td>8. Big Ounce</td>
+                    <td>192.52</td>
+                    <td>2026</td>
+                    <td>10</td>
+                </tr>
+                <tr>
+                    <td>9. Big Ounce</td>
                     <td>192.04</td>
                     <td>2023</td>
                     <td>4</td>
                 </tr>
                 <tr>
-                    <td>8. Maryland Marijuanas</td>
+                    <td>10. Maryland Marijuanas</td>
                     <td>188.88</td>
                     <td>2022</td>
                     <td>8</td>
-                </tr>
-                <tr>
-                    <td>9. Mullet Man</td>
-                    <td>187.66</td>
-                    <td>2019</td>
-                    <td>3</td>
-                </tr>
-                <tr>
-                    <td>10. Big Ounce</td>
-                    <td>187.58</td>
-                    <td>2022</td>
-                    <td>14</td>
                 </tr>
             </table>
 <table>
@@ -1759,24 +1652,8 @@
             fill('alltime-losses', 'losses');
         });
     </script>
-    <script>
-        window.onscroll = function() {myFunction()};
 
-        var navbar = document.getElementsByClassName("topnav").item(0);
-        var sticky = navbar.offsetTop;
-
-        function myFunction() {
-        if (window.pageYOffset >= sticky) {
-        navbar.classList.add("sticky")
-        } else {
-        navbar.classList.remove("sticky");
-        }
-        }
-    </script>
-
-    <footer>
-        <p><a href="../index.html"><img src="../RFL LOGO.png" width="100px" /></a></p>
-    </footer>
+    <script src="../components/footer.js"></script>
 
 
     </p>

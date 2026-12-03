@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-team="redArmy">
 <head>
     <title>The Red Army</title>
     <meta charset="utf-8">
@@ -13,14 +13,6 @@
             font-family: Arial, Helvetica, sans-serif;
         }
 
-        /* Style the header */
-        header {
-            background-color: black;
-        }
-
-        .header h1 {
-            font-size: 100000px;
-        }
 
 
         /* Create two columns/boxes that floats next to each other */
@@ -44,11 +36,6 @@
             width: 80%;
             background-color: #f1f1f1;
         }
-        .container {
-            position: relative;
-            text-align: center;
-            color: white;
-        }
 
         /* Clear floats after the columns */
         section::after {
@@ -57,107 +44,6 @@
             clear: both;
         }
 
-        /* Style the footer */
-        footer {
-            background-color: midnightblue;
-            padding: 10px;
-            text-align: center;
-            color: white;
-        }
-
-        /* Style the top navigation bar */
-        .topnav {
-            background-color: #333;
-            min-height: 48px;
-        }
-
-            /* Style the topnav links */
-            .topnav a {
-                float: left;
-                display: block;
-                color: #f2f2f2;
-                text-align: center;
-                padding: 14px 16px;
-                text-decoration: none;
-            }
-
-                /* Change color on hover */
-                .topnav a:hover {
-                    background-color: red;
-                    color: black;
-                }
-
-        ul {
-            list-style-type: none;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background-color: black;
-        }
-
-        li {
-            float: left;
-        }
-
-        .dropdown {
-            float: left;
-            overflow: hidden;
-        }
-
-            .dropdown .dropbtn {
-                font-size: 16px;
-                border: none;
-                outline: none;
-                color: white;
-                padding: 14px 16px;
-                background-color: black;
-                font-family: inherit;
-                margin: 0;
-            }
-
-            .navbar a:hover, .dropdown:hover .dropbtn {
-                background-color: red;
-            }
-
-        .top-left {
-            position: absolute;
-            top: 16px;
-            left: 225px;
-            text-align: left;
-        }
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            background-color: #f9f9f9;
-            min-width: 160px;
-            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-            z-index: 1;
-        }
-
-            .dropdown-content a {
-                float: none;
-                color: black;
-                padding: 12px 16px;
-                text-decoration: none;
-                display: block;
-                text-align: left;
-            }
-
-                .dropdown-content a:hover {
-                    background-color: #ddd;
-                }
-
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
-
-        /* Responsive layout - when the screen is less than 400px wide, make the navigation links stack on top of each other instead of next to each other */
-        @media screen and (max-width: 400px) {
-            .topnav a {
-                float: none;
-                width: 100%;
-            }
-        }
 
         /* Responsive layout - makes the two columns/boxes stack on top of each other instead of next to each other, on small screens */
         @media (max-width: 600px) {
@@ -166,45 +52,30 @@
                 height: auto;
             }
         }
-        .sticky {
-            position: fixed;
-            top: 0;
-            width: 99%;
-        }
 
-            .sticky + .article {
-                padding-top: 60px;
-            }
     </style>
+    <link rel="stylesheet" href="../components/theme.css">
+    <link rel="stylesheet" href="./team-colors.css">
 </head>
 
 <body>
-    <header>
-        <div class="container">
-            <picture>
-                <source srcset=".\Prof Pic1.png" media="(max-width: 800px)">
-                <source srcset=".\brian background.png" media="(max-width: 1500px)">
-
-                <img src=".\brian background.png" width="100%" />
-            </picture>
-
-            <!-- <div class="top-left">
-            <h1 style="font-size:30px;">The Red Army</h1>
-            9th place
-            <br />7-9-0 -->
-
-        </div>
-
+    <header class="team-hero" style="--team-logo: url('./teamLogos/redArmyLogo.png')">
+        <div class="team-hero-inner">
+            <div class="team-badge is-emblem"><img src="./teamLogos/redArmyLogo.png" alt="The Red Army logo"></div>
+            <div class="team-hero-text">
+                <p class="team-eyebrow">RFL Franchise</p>
+                <h1 class="team-name">The Red Army</h1>
+                <ul class="team-meta" id="team-meta" aria-label="Team summary"></ul>
             </div>
-        </header>
+        </div>
+    </header>
 
         <section>
             <script>
                 window.pageVideosLabel = "Team Videos";
                 window.pageVideosContent = `<a href="https://youtu.be/IUQXrP5AQn8">2020 Team Announcement Video</a><a href="https://youtu.be/mHAjQd3tNF4">Waterbet Payout - Lost to Jeremy Week 1 2019</a><a href="https://youtu.be/UP5WxcWXRXw">The True Fantasy God</a>`;
             </script>
-            <div id="topnav-container"></div>
-            <script src="nav.js"></script>
+            <script src="../components/sidenav.js"></script>
             <nav>
                 <h3>Roster</h3>
                 <p id="team-roster"></p>
@@ -323,24 +194,8 @@
             </article>
         </section>
 
-        <script>
-            window.onscroll = function() {myFunction()};
 
-            var navbar = document.getElementsByClassName("topnav").item(0);
-            var sticky = navbar.offsetTop;
-
-            function myFunction() {
-            if (window.pageYOffset >= sticky) {
-            navbar.classList.add("sticky")
-            } else {
-            navbar.classList.remove("sticky");
-            }
-            }
-        </script>
-
-        <footer>
-            <p><a href="./index.html"><img src=".\RFL LOGO.png" width="100px" /></a></p>
-        </footer>
+        <script src="../components/footer.js"></script>
 
 
         </p>
@@ -348,6 +203,7 @@
     <script src="../data/teams.js"></script>
         <script>
             RFL.ready.then(function () {
+                RFL.renderTeamHeader(document.getElementById('team-meta'), 'redArmy');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'redArmy');
                 RFL.renderRoster(document.getElementById('team-roster'), 'redArmy');
             });

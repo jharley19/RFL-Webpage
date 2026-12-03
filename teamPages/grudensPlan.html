@@ -1,35 +1,32 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-team="grudensPlan">
 <head>
     <title>Gruden's Plan</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../components/theme.css">
+    <link rel="stylesheet" href="./team-colors.css">
 </head>
 
 <body>
-    <header>
-        <div class="container">
-
-            <img src=".\Gruden background.png" width="100%" />
-
-            <!--<div class="top-left">
-                      <h1 style="font-size:30px;">Gruden's Plan</h1>
-                      8th place
-                      <br />7-10-0
-
-                  </div>-->
-
+    <header class="team-hero" style="--team-logo: url('./teamLogos/grudensPlanLogo.png')">
+        <div class="team-hero-inner">
+            <div class="team-badge is-photo"><img src="./teamLogos/grudensPlanLogo.png" alt="Gruden's Plan logo"></div>
+            <div class="team-hero-text">
+                <p class="team-eyebrow">RFL Franchise</p>
+                <h1 class="team-name">Gruden's Plan</h1>
+                <ul class="team-meta" id="team-meta" aria-label="Team summary"></ul>
             </div>
-        </header>
+        </div>
+    </header>
 
         <section>
             <script>
                 window.pageVideosLabel = "Team Videos";
                 window.pageVideosContent = `<a href="https://youtu.be/C6-Ooi2IfeQ">Gruden's Plan 2020 Press Conference</a>`;
             </script>
-            <div id="topnav-container"></div>
-            <script src="nav.js"></script>
+            <script src="../components/sidenav.js"></script>
             <nav id="nav">
                 <h3>Roster</h3>
 
@@ -127,24 +124,8 @@
             </article>
         </section>
 
-        <script>
-            window.onscroll = function() {myFunction()};
 
-            var navbar = document.getElementsByClassName("topnav").item(0);
-            var sticky = navbar.offsetTop;
-
-            function myFunction() {
-            if (window.pageYOffset >= sticky) {
-            navbar.classList.add("sticky")
-            } else {
-            navbar.classList.remove("sticky");
-            }
-            }
-        </script>
-
-        <footer>
-            <p><a href="./index.html"><img src=".\RFL LOGO.png" width="100px" /></a></p>
-        </footer>
+        <script src="../components/footer.js"></script>
 
 
         </p>
@@ -152,6 +133,7 @@
     <script src="../data/teams.js"></script>
         <script>
             RFL.ready.then(function () {
+                RFL.renderTeamHeader(document.getElementById('team-meta'), 'grudensPlan');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'grudensPlan');
                 RFL.renderRoster(document.getElementById('team-roster'), 'grudensPlan');
             });

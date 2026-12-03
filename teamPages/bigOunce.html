@@ -1,16 +1,23 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-team="bigOunce">
 <head>
     <title>Big Ounce</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../components/theme.css">
+    <link rel="stylesheet" href="./team-colors.css">
 </head>
 
 <body>
-    <header>
-        <div class="container">
-            <img src="./teamBackgrounds/brando background.png" width="100%" />
+    <header class="team-hero" style="--team-logo: url('./teamLogos/bigOunceLogo.png')">
+        <div class="team-hero-inner">
+            <div class="team-badge is-photo"><img src="./teamLogos/bigOunceLogo.png" alt="Big Ounce logo"></div>
+            <div class="team-hero-text">
+                <p class="team-eyebrow">RFL Franchise</p>
+                <h1 class="team-name">Big Ounce</h1>
+                <ul class="team-meta" id="team-meta" aria-label="Team summary"></ul>
+            </div>
         </div>
     </header>
 
@@ -19,8 +26,7 @@
             window.pageVideosLabel = "Team Videos";
             window.pageVideosContent = `N/A`;
         </script>
-        <div id="topnav-container"></div>
-        <script src="nav.js"></script>
+        <script src="../components/sidenav.js"></script>
         <nav id="nav">
 
             <h3>Roster</h3>
@@ -87,24 +93,8 @@
         </article>
     </section>
 
-    <script>
-        window.onscroll = function() {myFunction()};
 
-        var navbar = document.getElementsByClassName("topnav").item(0);
-        var sticky = navbar.offsetTop;
-
-        function myFunction() {
-        if (window.pageYOffset >= sticky) {
-        navbar.classList.add("sticky")
-        } else {
-        navbar.classList.remove("sticky");
-        }
-        }
-    </script>
-
-    <footer>
-        <p><a href="./index.html"><img src=".\RFL LOGO.png" width="100px" /></a></p>
-    </footer>
+    <script src="../components/footer.js"></script>
 
 
     </p>
@@ -112,6 +102,7 @@
 <script src="../data/teams.js"></script>
         <script>
             RFL.ready.then(function () {
+                RFL.renderTeamHeader(document.getElementById('team-meta'), 'bigOunce');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'bigOunce');
                 RFL.renderRoster(document.getElementById('team-roster'), 'bigOunce');
             });

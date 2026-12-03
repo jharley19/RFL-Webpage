@@ -1,1409 +1,824 @@
+// RFL mock draft: draft board, bot drafters, pick clock and league settings.
 
-	let players = [];
-	let qbs = [];
-	let rbs = [];
-	let wrs = [];
-	let tes = [];
-	let flex = [];
-	let dst = [];
+var TEAMS = 10;
+var SLOT_ORDER = ['QB', 'RB', 'WR', 'TE', 'FLEX', 'DST'];
+var FLEX_POS = ['RB', 'WR', 'TE'];
+var SLOT_LIMITS = { QB: 3, RB: 4, WR: 5, TE: 3, FLEX: 4, DST: 2 };
+var SCORING = { ppr: 'PPR', half: 'Half PPR', standard: 'Standard' };
+var CLOCK_CHOICES = [[0, 'Off'], [30, '30 sec'], [60, '1 min'], [90, '1 min 30 sec'], [120, '2 min'], [180, '3 min'], [300, '5 min']];
+var DEFAULTS = { pickTime: 90, rounds: 15, scoring: 'ppr', slots: { QB: 1, RB: 2, WR: 2, TE: 1, FLEX: 2, DST: 1 } };
+var SETTINGS_KEY = 'rflMockDraftSettings';
+var STAR_KEY = 'rflMockDraftStarred';
 
-	function initializePlayers() {
-		fetch('./adp-data.json')
-			.then(function(res) {
-				if (!res.ok) throw new Error('Failed to load adp-data.json');
-				return res.json();
-			})
-			.then(function(data) {
-				if (!data || !Array.isArray(data.players)) return;
-				data.players.forEach(function(p) {
-					if (p.position === 'PK') return;
-					var pos = p.position === 'DEF' ? 'DST' : p.position;
-					var player = {
-						name: p.name,
-						pos: pos,
-						team: p.team,
-						adp: p.adp_formatted,
-						bye: p.bye,
-						draftedAt: 0.00
-					};
-					players.push(player);
-					if (pos === 'QB') qbs.push(player);
-					else if (pos === 'RB') { rbs.push(player); flex.push(player); }
-					else if (pos === 'WR') { wrs.push(player); flex.push(player); }
-					else if (pos === 'TE') { tes.push(player); flex.push(player); }
-					else if (pos === 'DST') dst.push(player);
+var settings = loadSettings();
+var allPlayers = [];    // full ADP pool for the current scoring format
+var adpNote = '';       // set when the requested scoring format has no ADP file
+var players = [];       // players still available, sorted by ADP
+var drafters = [];      // drafters[team - 1] = players that team has taken
+var pickOrder = [];     // [{ spot: '2.09', team: 2, round: 2, no: 19 }]
+var boardPicks = {};    // spot -> player
+var pickIndex = 0;
+
+var myteam = 'empty';   // team number as a string once claimed
+var myteamID;           // 'Team 3'
+var myTeamName = '';
+var draftStarted = false;
+var draftDone = false;
+var autoset = false;    // user is filling a specific board spot by hand
+var autocurrspot;
+
+var posFilter = 'ALL';
+var searchTerm = '';
+var queue = [];         // player names, in draft-preference order
+var starred = loadStarred();
+var lastNote = '';
+
+var clockTimer = null;
+var clockDeadline = 0;
+
+// ---------- Settings ----------
+function loadSettings() {
+	var s = JSON.parse(JSON.stringify(DEFAULTS));
+	try {
+		var saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+		if (saved) {
+			if (CLOCK_CHOICES.some(function (c) { return c[0] === saved.pickTime; })) s.pickTime = saved.pickTime;
+			if (SCORING[saved.scoring]) s.scoring = saved.scoring;
+			if (saved.rounds >= 1 && saved.rounds <= 30) s.rounds = saved.rounds | 0;
+			SLOT_ORDER.forEach(function (k) {
+				var v = saved.slots && saved.slots[k];
+				if (v >= 0 && v <= SLOT_LIMITS[k]) s.slots[k] = v | 0;
+			});
+		}
+	} catch (e) {}
+	return s;
+}
+
+function saveSettings() {
+	try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+}
+
+function starterCount(slots) {
+	return SLOT_ORDER.reduce(function (n, k) { return n + slots[k]; }, 0);
+}
+
+function benchCount() {
+	return Math.max(0, settings.rounds - starterCount(settings.slots));
+}
+
+// The ADP file only has so many players, so cap the rounds to what it can fill.
+function maxRounds() {
+	return Math.max(1, Math.floor(allPlayers.length / TEAMS));
+}
+
+function settingsSummary() {
+	var lineup = SLOT_ORDER.filter(function (k) { return settings.slots[k]; })
+		.map(function (k) { return (settings.slots[k] > 1 ? settings.slots[k] + ' ' : '') + k; }).join(', ');
+	var clock = CLOCK_CHOICES.filter(function (c) { return c[0] === settings.pickTime; })[0][1];
+	return settings.rounds + ' rounds · ' + SCORING[settings.scoring] + ' · Clock: ' + clock +
+		' · ' + lineup + (benchCount() ? ', ' + benchCount() + ' BN' : '');
+}
+
+// ---------- Players ----------
+function fetchAdp(url) {
+	return fetch(url).then(function (res) {
+		if (!res.ok) throw new Error('Failed to load ' + url);
+		return res.json();
+	});
+}
+
+function loadPlayers(scoring) {
+	var file = scoring === 'ppr' ? './adp-data.json' : './adp-data-' + scoring + '.json';
+	adpNote = '';
+	return fetchAdp(file)
+		.catch(function () {
+			if (scoring === 'ppr') throw new Error('Failed to load adp-data.json');
+			adpNote = 'No ' + SCORING[scoring] + ' ADP yet, so rankings use PPR ADP.';
+			return fetchAdp('./adp-data.json');
+		})
+		.then(function (data) {
+			allPlayers = [];
+			if (!data || !Array.isArray(data.players)) return;
+			data.players.forEach(function (p) {
+				if (p.position === 'PK') return;
+				allPlayers.push({
+					name: p.name,
+					pos: p.position === 'DEF' ? 'DST' : p.position,
+					team: p.team,
+					adp: p.adp_formatted,
+					adpValue: Number(p.adp) || 999,
+					bye: p.bye
 				});
-				displayAll();
-			})
-			.catch(function(err) { console.error('Player load error:', err); });
-	}
+			});
+			allPlayers.sort(byAdp);
+		});
+}
 
+function byAdp(a, b) { return a.adpValue - b.adpValue; }
 
-	
-	let team1Picks = ['1.01','2.1','3.01','4.1','5.01','6.1','7.01','8.1','9.01','10.1','11.01','12.1','13.01','14.1','15.01'];
-	let team2Picks = ['1.02','2.09','3.02','4.09','5.02','6.09','7.02','8.09','9.02','10.09','11.02','12.09','13.02','14.09','15.02'];
-	let team3Picks = ['1.03','2.08','3.03','4.08','5.03','6.08','7.03','8.08','9.03','10.08','11.03','12.08','13.03','14.08','15.03'];
-	let team4Picks = ['1.04','2.07','3.04','4.07','5.04','6.07','7.04','8.07','9.04','10.07','11.04','12.07','13.04','14.07','15.04'];
-	let team5Picks = ['1.05','2.06','3.05','4.06','5.05','6.06','7.05','8.06','9.05','10.06','11.05','12.06','13.05','14.06','15.05'];
-	let team6Picks = ['1.06','2.05','3.06','4.05','5.06','6.05','7.06','8.05','9.06','10.05','11.06','12.05','13.06','14.05','15.06'];
-	let team7Picks = ['1.07','2.04','3.07','4.04','5.07','6.04','7.07','8.04','9.07','10.04','11.07','12.04','13.07','14.04','15.07'];
-	let team8Picks = ['1.08','2.03','3.08','4.03','5.08','6.03','7.08','8.03','9.08','10.03','11.08','12.03','13.08','14.03','15.08'];
-	let team9Picks = ['1.09','2.02','3.09','4.02','5.09','6.02','7.09','8.02','9.09','10.02','11.09','12.02','13.09','14.02','15.09'];
-	let team10Picks = ['1.1','2.01','3.1','4.01','5.1','6.01','7.1','8.01','9.1','10.01','11.1','12.01','13.1','14.01','15.1'];
+function sortPlayers() { players.sort(byAdp); }
 
-	let team1 = [];
-	let team2 = [];
-	let team3 = [];
-	let team4 = [];
-	let team5 = [];
-	let team6 = [];
-	let team7 = [];
-	let team8 = [];
-	let team9 = [];
-	let team10 = [];
+// ---------- Board ----------
+function pad2(n) { return n < 10 ? '0' + n : String(n); }
 
-	let drafters = [team1, team2, team3, team4, team5, team6, team7, team8, team9, team10];
-	let drafterPicks = [team1Picks, team2Picks, team3Picks, team4Picks, team5Picks, team6Picks, team7Picks, team8Picks, team9Picks, team10Picks];
-	var myteam = "empty";
-	var draftStarted = false;
-	var myteamID;
-	var currSpot; 
-	var daCount;
-	var teamIndex;
-	var round = 1;
-
-	var all = false;
-	var qb = false;
-	var rb = false;
-	var wr = false;
-	var te = false;
-	var flexx = false;
-	var dstt = false;
-
-	var autoset = false;
-	var autopickedteam = [];
-	var currSpot = 'empty';
-
-	function startFunction() {
-		if (!draftStarted){
-			document.getElementById("start").innerText = "Drafting...";
-			draftStarted = true;
-			currSpot = '1.01';
-			daCount = 1;
-			teamIndex = 1;
-			drafting();
+function buildPickOrder() {
+	pickOrder = [];
+	for (var r = 1; r <= settings.rounds; r++) {
+		for (var p = 1; p <= TEAMS; p++) {
+			pickOrder.push({ spot: r + '.' + pad2(p), team: r % 2 ? p : TEAMS + 1 - p, round: r, no: (r - 1) * TEAMS + p });
 		}
 	}
+}
 
-	function teamFunction(teamId){
-		if (myteam === "empty" && draftStarted == false) {
-			let newTeam = prompt("Please enter your team's name");
-			if(newTeam != null){
-				myteamID = teamId;
-				let temp = document.getElementById(teamId).innerHTML.split(" ");
-				myteam = temp[temp.length-1];
-				document.getElementById(teamId).innerText = newTeam;
-				document.getElementById(teamId).style.backgroundColor = 'darkgrey';
-				displayRoster();
-				chooseDisplay();
-			}
-		} else if (myteam !== "empty" && draftStarted == false){
-			let newTeam = prompt("Please enter your team's name");
-			if(newTeam != null){
-				if (confirm("Are you sure you want to change teams?")) {
-					document.getElementById(myteamID).innerText = myteamID	
-					document.getElementById(myteamID).style.backgroundColor = '';
-					myteamID = teamId;
-					let temp = document.getElementById(teamId).innerHTML.split(" ");
-					myteam = temp[temp.length-1];
-					document.getElementById(teamId).innerText = newTeam;
-					document.getElementById(teamId).style.backgroundColor = 'darkgrey';
-					displayRoster();
-					chooseDisplay();
-				}
-			}
-		}
+function pickForSpot(spot) {
+	return pickOrder.find(function (pk) { return pk.spot === spot; });
+}
+
+function buildBoard() {
+	var html = '<tr>';
+	for (var t = 1; t <= TEAMS; t++) {
+		html += '<th><button type="button" class="team-btn" id="Team ' + t + '" onclick="teamFunction(\'Team ' + t + '\')"></button></th>';
 	}
-
-	function posFunction(curr) {
-		// if no player set yet
-		if(curr != currSpot){
-			if (document.getElementById(curr).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")) {
-				if(window.confirm("Are you sure you want to remove this player?")){
-					document.getElementById(curr).style.backgroundColor = '';
-					
-					let removedName = document.getElementById(curr).value;
-					var removedObj; 
-					var teamNumber;
-									
-					if(team1.some(x=> x.name == removedName)){		
-						removedObj = team1.find(x=> x.name == removedName);
-						team1 = team1.filter( x => x.name != removedName);
-						teamNumber = 1;
-					} else if(team2.some(x=> x.name== removedName)){
-						removedObj = team2.find(x => x.name == removedName);
-						team2 = team2.filter( x => x.name != removedName);
-						teamNumber = 2;
-					} else if(team3.some(x=> x.name == removedName)){
-						removedObj = team3.find(x => x.name == removedName);
-						team3 = team3.filter( x => x.name != removedName);
-						teamNumber = 3;
-					} else if(team4.some(x=> x.name == removedName)){
-						removedObj = team4.find(x => x.name == removedName);
-						team4 = team4.filter( x => x.name != removedName);
-						teamNumber = 4;
-					} else if(team5.some(x=> x.name == removedName)){
-						removedObj = team5.find(x => x.name == removedName);
-						team5 = team5.filter( x => x.name != removedName);
-						teamNumber = 5;
-					} else if(team6.some(x=> x.name == removedName)){
-						removedObj = team6.find(x => x.name == removedName);
-						team6 = team6.filter( x => x.name != removedName);
-						teamNumber = 6;
-					} else if(team7.some(x=> x.name == removedName)){
-						removedObj = team7.find(x => x.name == removedName);
-						team7 = team7.filter( x => x.name != removedName);
-						teamNumber = 7;
-					} else if(team8.some(x=> x.name == removedName)){
-						removedObj = team8.find(x => x.name == removedName);
-						team8 = team8.filter( x => x.name != removedName);
-						teamNumber = 8;
-					} else if(team9.some(x=> x.name == removedName)){
-						removedObj = team9.find(x => x.name == removedName);
-						team9 = team9.filter( x => x.name != removedName);
-						teamNumber = 9;
-					} else if(team10.some(x=> x.name == removedName)){
-						removedObj = team10.find(x => x.name == removedName);
-						team10 = team10.filter( x => x.name != removedName);
-						teamNumber = 10;
-					} 
-				
-					if (!removedObj) return;
-					if (removedObj.pos == "QB"){
-						players.push(removedObj);
-						qbs.push(removedObj);
-					} else if (removedObj.pos == "RB"){
-						players.push(removedObj);
-						rbs.push(removedObj);
-						flex.push(removedObj);
-					} else if (removedObj.pos == "WR"){
-						players.push(removedObj);
-						wrs.push(removedObj);
-						flex.push(removedObj);
-					} else if (removedObj.pos == "TE"){
-						players.push(removedObj);
-						tes.push(removedObj);
-						flex.push(removedObj);
-					} else if (removedObj.pos == "DST"){
-						players.push(removedObj);
-						dst.push(removedObj);
-						flex.push(removedObj);
-					}
-
-					if(teamNumber == myteam){
-						//removedObj = team10.find(x => x.name == removedName);
-						drafters[myteam-1] = drafters[myteam-1].filter( x => x.name != removedName);
-					}
-					
-
-					document.getElementById(curr).innerText = removedObj.draftedAt;
-					document.getElementById(curr).value = removedObj.draftedAt;
-					sortPlayers();
-					displayRoster();
-					chooseDisplay();
-					
-				}
-			} else {
-				if(window.confirm("Select a Player to be drafted at this spot below.")){
-					autoset = true; 
-					autocurrspot = curr;				
-				}
-			}
+	html += '</tr>';
+	for (var r = 1; r <= settings.rounds; r++) {
+		html += '<tr>';
+		for (var team = 1; team <= TEAMS; team++) {
+			var spot = r + '.' + pad2(r % 2 ? team : TEAMS + 1 - team);
+			html += '<td><button type="button" class="slot" id="' + spot + '" onclick="posFunction(\'' + spot + '\')"></button></td>';
 		}
+		html += '</tr>';
 	}
+	document.getElementById('board').innerHTML = html;
+	updateTeamHeaders();
+	Object.keys(boardPicks).forEach(paintSpot);
+	pickOrder.forEach(function (pk) { paintSpot(pk.spot); });
+}
 
-	
-	function displayRoster(){
-		
-		var curr;
-		var rosta;
-		var myqbs
-		var myrbs;
-		var mywrs;
-		var mytes;		
-		var mydst;
-		if(myteam != "empty"){	
-			curr = drafters[myteam-1];
-			rosta = "<table><tr><th>Position</th><th>Name</th><th>Team</th><th>Bye</th></tr>";
-			curr = curr.sort(function(a, b){return a.draftedAt - b.draftedAt});
-			myqbs = curr.filter(x => x.pos == "QB");
-			myrbs = curr.filter(x => x.pos == "RB");
-			mywrs = curr.filter(x => x.pos == "WR");
-			mytes = curr.filter(x => x.pos == "TE");		
-			mydst = curr.filter(x => x.pos == "DST");
-		} else {
-			rosta = "<table><tr><th>Position</th><th>Name</th><th>Team</th><th>Bye</th></tr>";
-			myqbs = [];
-			myrbs = [];
-			mywrs = [];
-			mytes = [];		
-			mydst = [];
-		}
-			if(myqbs.length > 0){
-				rosta += '<tr><td>QB</td><td>' + myqbs[0].name + '</td><td>' + myqbs[0].team + '</td><td>' + myqbs[0].bye +'</td></tr>';
-				myqbs.shift();
-			} else {
-				rosta += '<tr><td>QB</td><td></td><td></td><td></td></tr>';
-			} if(myrbs.length > 1){
-				rosta += '<tr><td>RB</td><td>' + myrbs[0].name + '</td><td>' + myrbs[0].team + '</td><td>' + myrbs[0].bye +'</td></tr>';
-				rosta += '<tr><td>RB</td><td>' + myrbs[1].name + '</td><td>' + myrbs[1].team + '</td><td>' + myrbs[1].bye +'</td></tr>';
-				myrbs.shift();
-				myrbs.shift();
-			} else if (myrbs.length == 1){
-				rosta += '<tr><td>RB</td><td>' + myrbs[0].name + '</td><td>' + myrbs[0].team + '</td><td>' + myrbs[0].bye +'</td></tr>';
-				rosta += '<tr><td>RB</td><td></td><td></td><td></td></tr>';
-				myrbs.shift();
-			} else {
-				rosta += '<tr><td>RB</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>RB</td><td></td><td></td><td></td></tr>';
-			} if(mywrs.length > 1){
-				rosta += '<tr><td>WR</td><td>' + mywrs[0].name + '</td><td>' + mywrs[0].team + '</td><td>' + mywrs[0].bye +'</td></tr>';
-				rosta += '<tr><td>WR</td><td>' + mywrs[1].name + '</td><td>' + mywrs[1].team + '</td><td>' + mywrs[1].bye +'</td></tr>';
-				mywrs.shift();
-				mywrs.shift();
-			} else if (mywrs.length == 1){
-				rosta += '<tr><td>WR</td><td>' + mywrs[0].name + '</td><td>' + mywrs[0].team + '</td><td>' + mywrs[0].bye +'</td></tr>';
-				rosta += '<tr><td>WR</td><td></td><td></td><td></td></tr>';
-				mywrs.shift();
-			} else {
-				rosta += '<tr><td>WR</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>WR</td><td></td><td></td><td></td></tr>';
-			} if(mytes.length > 0){
-				rosta += '<tr><td>TE</td><td>' + mytes[0].name + '</td><td>' + mytes[0].team + '</td><td>' + mytes[0].bye +'</td></tr>';
-				mytes.shift();
-			} else {
-				rosta += '<tr><td>TE</td><td></td><td></td><td></td></tr>';
-			}
-			let myfle = myrbs.concat(mywrs);
-			let myflex = myfle.concat(mytes);
-			if(myflex.length > 1){
-				let f1 = curr.find(x => myflex.includes(x));
-				let tempCurr = curr.filter(x => x !== f1);
-				let f2 = tempCurr.find(x => myflex.includes(x));
-				rosta += '<tr><td>FLEX</td><td>' + f1.name + '</td><td>' + f1.team + '</td><td>' + f1.bye +'</td></tr>';
-				rosta += '<tr><td>FLEX</td><td>' + f2.name + '</td><td>' + f2.team + '</td><td>' + f2.bye +'</td></tr>';
-				myflex = myflex.filter(x => x !== f1);
-				myflex = myflex.filter(x => x !== f2);
-
-			} else if (myflex.length == 1){
-				rosta += '<tr><td>FLEX</td><td>' + myflex[0].name + '</td><td>' + myflex[0].team + '</td><td>' + myflex[0].bye +'</td></tr>';
-				rosta += '<tr><td>FLEX</td><td></td><td></td><td></td></tr>';
-				myflex.shift();
-			} else {
-				rosta += '<tr><td>FLEX</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>FLEX</td><td></td><td></td><td></td></tr>';
-			} if(mydst.length > 0){
-				rosta += '<tr><td>DST</td><td>' + mydst[0].name + '</td><td>' + mydst[0].team + '</td><td>' + mydst[0].bye +'</td></tr>';
-				mydst.shift();
-			} else {
-				rosta += '<tr><td>DST</td><td></td><td></td><td></td></tr>';
-			}
-			let mya = myqbs.concat(myflex);
-			let myall = mya.concat(mydst);
-
-
-
-			if(myall.length >= 6){
-				for(let i = 0; i < myall.length; i+=1){
-					rosta += '<tr><td>BENCH</td><td>' + myall[i].name + '</td><td>' + myall[i].team + '</td><td>' + myall[i].bye +'</td></tr>';
-				}			
-			} else if (myall.length == 5){
-				rosta += '<tr><td>BENCH</td><td>' + myall[0].name + '</td><td>' + myall[0].team + '</td><td>' + myall[0].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td>' + myall[1].name + '</td><td>' + myall[1].team + '</td><td>' + myall[1].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td>' + myall[2].name + '</td><td>' + myall[2].team + '</td><td>' + myall[2].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td>' + myall[3].name + '</td><td>' + myall[3].team + '</td><td>' + myall[3].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td>' + myall[4].name + '</td><td>' + myall[4].team + '</td><td>' + myall[4].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-			} else if (myall.length == 4){
-				rosta += '<tr><td>BENCH</td><td>' + myall[0].name + '</td><td>' + myall[0].team + '</td><td>' + myall[0].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td>' + myall[1].name + '</td><td>' + myall[1].team + '</td><td>' + myall[1].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td>' + myall[2].name + '</td><td>' + myall[2].team + '</td><td>' + myall[2].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td>' + myall[3].name + '</td><td>' + myall[3].team + '</td><td>' + myall[3].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-			} else if (myall.length == 3){
-				rosta += '<tr><td>BENCH</td><td>' + myall[0].name + '</td><td>' + myall[0].team + '</td><td>' + myall[0].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td>' + myall[1].name + '</td><td>' + myall[1].team + '</td><td>' + myall[1].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td>' + myall[2].name + '</td><td>' + myall[2].team + '</td><td>' + myall[2].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-			} else if (myall.length == 2){
-				rosta += '<tr><td>BENCH</td><td>' + myall[0].name + '</td><td>' + myall[0].team + '</td><td>' + myall[0].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td>' + myall[1].name + '</td><td>' + myall[1].team + '</td><td>' + myall[1].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-			} else if (myall.length == 1){
-				rosta += '<tr><td>BENCH</td><td>' + myall[0].name + '</td><td>' + myall[0].team + '</td><td>' + myall[0].bye +'</td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-			} else {
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-				rosta += '<tr><td>BENCH</td><td></td><td></td><td></td></tr>';
-			}
-
-			rosta += "</table>";
-			document.getElementById("roster").innerHTML =  rosta;
-		
+function updateTeamHeaders() {
+	for (var t = 1; t <= TEAMS; t++) {
+		var b = document.getElementById('Team ' + t);
+		var mine = myteamID === 'Team ' + t;
+		b.textContent = mine ? myTeamName : 'Team ' + t;
+		b.classList.toggle('is-mine', mine);
 	}
+}
 
-	function displayAll() {
-		
+function paintSpot(spot) {
+	var b = document.getElementById(spot);
+	if (!b) return;
+	var p = boardPicks[spot];
+	var pk = currentPick();
+	b.textContent = p ? p.name : spot;
+	b.className = 'slot' + (p ? ' pos-' + p.pos : '') + (pk && pk.spot === spot ? ' on-clock' : '') +
+		(autoset && autocurrspot === spot ? ' is-target' : '');
+	b.title = p ? p.name + ' (' + p.pos + ', ' + p.team + ') at ' + spot : 'Pick ' + spot;
+}
 
-		if(!draftStarted){
-			sortPlayers();
-		}
-		let select = "<button id='all' onclick='displayAll()'>ALL</button><button id='qb' onclick='displayQB()'>QB</button>";
-		select += "<button id='rb' onclick='displayRB()'>RB</button><button id='wr' onclick='displayWR()'>WR</button>";
-		select += "<button id='te' onclick='displayTE()'>TE</button><button id='flex' onclick='displayFLEX()'>FLEX</button>";
-		select += "<button id='dst' onclick='displayDST()'>DST</button><br/><select size = 6 name = 'players' id='select'>";
-		if(myteam == "empty"){
-			players.forEach( x => select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>');
-		}
-		else{
-		var qbTeams = [];
-		var rbTeams = [];
-		var recTeams = [];
+function paintBoard() {
+	pickOrder.forEach(function (pk) { paintSpot(pk.spot); });
+}
 
-		drafters[myteam-1].forEach(makeArrays)
-			
-		function makeArrays(p){
-			if(p.pos == "QB"){
-				qbTeams.push(p.team);
-			} else if(p.pos == "RB"){
-				rbTeams.push(p.team);
-			} else if(p.pos == "TE" || p.pos == "WR"){
-				recTeams.push(p.team);
-			}
-		}
+// Clear every pick and rebuild the board for the current settings (only before the draft starts).
+function resetDraft() {
+	stopClock();
+	players = allPlayers.slice();
+	drafters = [];
+	for (var t = 0; t < TEAMS; t++) drafters.push([]);
+	boardPicks = {};
+	pickIndex = 0;
+	autoset = false;
+	buildPickOrder();
+	buildBoard();
+	document.getElementById('settingsSummary').textContent = settingsSummary();
+	renderPlayers();
+}
 
-		players.forEach(stackDetector);
-		function stackDetector(x){
-			if(x.pos == "QB" && recTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' STACK </option>';
-			} else if (x.pos == "RB" && rbTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' HANDCUFF </option>';
-			} else if( (x.pos == "WR" || x.pos == "TE") && qbTeams.some(r => r == x.team) && recTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' STACK but CROWDED</option>';
-			} else if( (x.pos == "WR" || x.pos == "TE") && qbTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' STACK</option>';
-			} else if( (x.pos == "WR" || x.pos == "TE") && recTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' CROWDED</option>';
-			} else {
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>';
-			}
-		}
+// ---------- Draft flow ----------
+function initializePlayers() {
+	buildPlayerPanel();
+	buildSettingsDialog();
+	initDockResize();
+	document.getElementById('settingsBtn').addEventListener('click', openSettings);
+	loadPlayers(settings.scoring)
+		.then(function () {
+			if (settings.rounds > maxRounds()) settings.rounds = maxRounds();
+			resetDraft();
+		})
+		.catch(function (err) { console.error('Player load error:', err); });
+}
+
+function currentPick() {
+	return draftStarted && !draftDone ? pickOrder[pickIndex] : null;
+}
+
+function isMyTurn() {
+	var pk = currentPick();
+	return !!pk && myteam !== 'empty' && pk.team == myteam;
+}
+
+function canDraft() {
+	return autoset || isMyTurn();
+}
+
+function startFunction() {
+	if (draftStarted || !pickOrder.length) return;
+	draftStarted = true;
+	var b = document.getElementById('start');
+	b.textContent = 'Drafting...';
+	b.disabled = true;
+	pickIndex = 0;
+	document.getElementById('resetBtn').hidden = false;
+	advance();
+}
+
+// Clear the board and go back to the pre-draft state. Keeps the claimed team, stars and queue.
+function resetFunction() {
+	if (!draftStarted) return;
+	if (!confirm('Reset the draft? Every pick on the board will be cleared.')) return;
+	draftStarted = false;
+	draftDone = false;
+	lastNote = '';
+	var b = document.getElementById('start');
+	b.textContent = 'Start';
+	b.disabled = false;
+	document.getElementById('resetBtn').hidden = true;
+	resetDraft();
+}
+
+// Run bot picks until it's the user's turn or the draft ends.
+function advance() {
+	stopClock();
+	while (pickIndex < pickOrder.length) {
+		var pk = pickOrder[pickIndex];
+		if (boardPicks[pk.spot]) { pickIndex++; continue; }
+		if (myteam !== 'empty' && pk.team == myteam) break;
+		var choice = botChoice(drafters[pk.team - 1], true);
+		if (!choice) { pickIndex = pickOrder.length; break; }
+		makePick(choice, pk);
+		pickIndex++;
 	}
-		select += "</select> <br/> <button id='draft' onclick='playerDrafted()'>Draft</button>";
-		document.getElementById("playerList").innerHTML =  select;
-
-		displayRoster();
-		
-		
-		// let select = "<table><tr><td><button id='all' onclick='displayAll()'>ALL</button><button id='qb' onclick='displayQB()'>QB</button>";
-		// select += "<button id='rb' onclick='displayRB()'>RB</button><button id='wr' onclick='displayWR()'>WR</button>";
-		// select += "<button id='te' onclick='displayTE()'>TE</button><button id='flex' onclick='displayFLEX()'>FLEX</button>";
-		// select += "<button id='dst' onclick='displayDST()'>DST</button></td></tr><tr><td><select size = 6 name = 'players' id='select'>";
-		// players.forEach( x=> select += '<option value="'+x.name+'"> '+x.adp+'   -   '+x.name+'   -  '+x.pos+' -  '+x.team+'</option>');
-		// select += "</select></td><td><table class='roster'><tr><td>Position</td><td>Name</td><td>Round Seleif(draftStarted){cted</td></tr></table></td></tr><tr><td><button id='draft' onclick='playerDrafted()'>Draft</button></td></tr></table>";
-		// document.getElementById("playerList").innerHTML =  select;
-
-		resetColor();
-		document.getElementById('all').style.backgroundColor = 'darkgrey';
-		all = true;
-		qb = false;
-		rb = false;
-		wr = false;
-		te = false;
-		flexx = false;
-		dstt = false;
-	  }
-
-	  function displayQB() {
-		let select = "<button id='all' onclick='displayAll()'>ALL</button><button id='qb' onclick='displayQB()'>QB</button>";
-		select += "<button id='rb' onclick='displayRB()'>RB</button><button id='wr' onclick='displayWR()'>WR</button>";
-		select += "<button id='te' onclick='displayTE()'>TE</button><button id='flex' onclick='displayFLEX()'>FLEX</button>";
-		select += "<button id='dst' onclick='displayDST()'>DST</button><br/><select size = 6 name = 'players' id='select'>";
-		
-		if( myteam == "empty"){
-			qbs.forEach( x => select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>');
-		}
-		else{
-		var recTeams = [];
-
-		drafters[myteam-1].forEach(makeArrays)
-			
-		function makeArrays(p){
-			if(p.pos == "TE" || p.pos == "WR"){
-				recTeams.push(p.team);
-			}
-		}
-
-		qbs.forEach(stackDetector);
-		function stackDetector(x){
-			if(recTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' STACK </option>';
-			} else {
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>';
-			}
-		}
+	if (pickIndex >= pickOrder.length) draftDone = true;
+	paintBoard();
+	renderPlayers();
+	if (isMyTurn()) {
+		startClock();
+		var b = document.getElementById(currentPick().spot);
+		if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 	}
+}
 
-		select += "</select> <br/> <button id='draft' onclick='playerDrafted()'>Draft</button>";
-		document.getElementById("playerList").innerHTML =  select;
-		displayRoster();
-		resetColor();
-		document.getElementById('qb').style.backgroundColor = 'darkgrey';
-		all = false;
-		qb = true;
-		rb = false;
-		wr = false;
-		te = false;
-		flexx = false;
-		dstt = false;
-		
-	  }
+function makePick(player, pk) {
+	player.draftedAt = pk.spot;
+	player.pickNo = pk.no;
+	drafters[pk.team - 1].push(player);
+	boardPicks[pk.spot] = player;
+	players = players.filter(function (x) { return x !== player; });
+	paintSpot(pk.spot);
+}
 
-	  function displayRB() {
-		let select = "<button id='all' onclick='displayAll()'>ALL</button><button id='qb' onclick='displayQB()'>QB</button>";
-		select += "<button id='rb' onclick='displayRB()'>RB</button><button id='wr' onclick='displayWR()'>WR</button>";
-		select += "<button id='te' onclick='displayTE()'>TE</button><button id='flex' onclick='displayFLEX()'>FLEX</button>";
-		select += "<button id='dst' onclick='displayDST()'>DST</button><br/><select size = 6 name = 'players' id='select'>";
-		
-		if(myteam == "empty"){
-			rbs.forEach( x => select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>');
-		}
-		else {
-		var rbTeams = [];
+function unpick(spot) {
+	var p = boardPicks[spot];
+	var pk = pickForSpot(spot);
+	delete boardPicks[spot];
+	drafters[pk.team - 1] = drafters[pk.team - 1].filter(function (x) { return x !== p; });
+	players.push(p);
+	sortPlayers();
+	paintSpot(spot);
+}
 
-		drafters[myteam-1].forEach(makeArrays)
-			
-		function makeArrays(p){
-			if(p.pos == "RB"){
-				rbTeams.push(p.team);
-			} 
-		}
-
-		rbs.forEach(stackDetector);
-		function stackDetector(x){
-			if (rbTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' HANDCUFF </option>';
-			} else {
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>';
-			}
-		}
+function playerDrafted(name) {
+	var p = players.find(function (x) { return x.name == name; });
+	if (!p) return;
+	if (autoset) {
+		var target = pickForSpot(autocurrspot);
+		autoset = false;
+		lastNote = '';
+		if (target && !boardPicks[target.spot]) makePick(p, target);
+		paintBoard();
+		renderPlayers();
+	} else if (isMyTurn()) {
+		makePick(p, currentPick());
+		pickIndex++;
+		advance();
 	}
+}
 
-		select += "</select> <br/> <button id='draft' onclick='playerDrafted()'>Draft</button>";
-		document.getElementById("playerList").innerHTML =  select;
-		displayRoster();
-		resetColor();
-		document.getElementById('rb').style.backgroundColor = 'darkgrey';
-		all = false;
-		qb = false;
-		rb = true;
-		wr = false;
-		te = false;
-		flexx = false;
-		dstt = false;
-		
-	  }
+function teamFunction(teamId) {
+	if (draftStarted) return;
+	if (myteam !== 'empty' && myteamID !== teamId && !confirm('Are you sure you want to change teams?')) return;
+	var name = prompt("Please enter your team's name", myteamID === teamId ? myTeamName : '');
+	if (name == null) return;
+	myteamID = teamId;
+	myteam = teamId.split(' ')[1];
+	myTeamName = name.trim() || teamId;
+	updateTeamHeaders();
+	renderPlayers();
+}
 
-	  function displayWR() {
-		let select = "<button id='all' onclick='displayAll()'>ALL</button><button id='qb' onclick='displayQB()'>QB</button>";
-		select += "<button id='rb' onclick='displayRB()'>RB</button><button id='wr' onclick='displayWR()'>WR</button>";
-		select += "<button id='te' onclick='displayTE()'>TE</button><button id='flex' onclick='displayFLEX()'>FLEX</button>";
-		select += "<button id='dst' onclick='displayDST()'>DST</button><br/><select size = 6 name = 'players' id='select'>";
-		
-		if(myteam == "empty"){
-			wrs.forEach( x => select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>');
+function posFunction(spot) {
+	var pk = currentPick();
+	if (boardPicks[spot]) {
+		if (confirm('Are you sure you want to remove ' + boardPicks[spot].name + ' from pick ' + spot + '?')) {
+			unpick(spot);
+			renderPlayers();
 		}
-		else{
-		var qbTeams = [];
-		var recTeams = [];
-
-		drafters[myteam-1].forEach(makeArrays)
-			
-		function makeArrays(p){
-			if(p.pos == "QB"){
-				qbTeams.push(p.team);
-			} else if(p.pos == "TE" || p.pos == "WR"){
-				recTeams.push(p.team);
-			}
-		}
-
-		wrs.forEach(stackDetector);
-		function stackDetector(x){
-			if(qbTeams.some(r => r == x.team) && recTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' STACK but CROWDED</option>';
-			} else if( qbTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' STACK</option>';
-			} else if( recTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' CROWDED</option>';
-			} else {
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>';
-			}
-		}
+	} else if (pk && pk.spot === spot) {
+		// The live pick: just use the player list.
+	} else if (confirm('Select a player below to be drafted at pick ' + spot + '.')) {
+		autoset = true;
+		autocurrspot = spot;
+		paintBoard();
+		renderPlayers();
 	}
+}
 
-		select += "</select> <br/> <button id='draft' onclick='playerDrafted()'>Draft</button>";
-		document.getElementById("playerList").innerHTML =  select;
-		displayRoster();
-		resetColor();
-		document.getElementById('wr').style.backgroundColor = 'darkgrey';
-		all = false;
-		qb = false;
-		rb = false;
-		wr = true;
-		te = false;
-		flexx = false;
-		dstt = false;
-		
-	  }
+// ---------- Bots ----------
+function countPos(team, pos) {
+	return team.filter(function (x) { return x.pos == pos; }).length;
+}
 
-	  function displayTE() {
-		let select = "<button id='all' onclick='displayAll()'>ALL</button><button id='qb' onclick='displayQB()'>QB</button>";
-		select += "<button id='rb' onclick='displayRB()'>RB</button><button id='wr' onclick='displayWR()'>WR</button>";
-		select += "<button id='te' onclick='displayTE()'>TE</button><button id='flex' onclick='displayFLEX()'>FLEX</button>";
-		select += "<button id='dst' onclick='displayDST()'>DST</button><br/><select size = 6 name = 'players' id='select'>";
-		
-		if(myteam == "empty"){
-			tes.forEach( x => select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>');
-		}
-		else{
-		var qbTeams = [];
-		var recTeams = [];
+// Open starting spots for a team, by position.
+function needsFor(team) {
+	var s = settings.slots;
+	var need = {};
+	['QB', 'RB', 'WR', 'TE', 'DST'].forEach(function (k) { need[k] = s[k] - countPos(team, k); });
+	var surplus = FLEX_POS.reduce(function (n, k) { return n + Math.max(0, -need[k]); }, 0);
+	need.FLEX = s.FLEX - surplus;
+	return need;
+}
 
-		drafters[myteam-1].forEach(makeArrays)
-			
-		function makeArrays(p){
-			if(p.pos == "QB"){
-				qbTeams.push(p.team);
-			} else if(p.pos == "TE" || p.pos == "WR"){
-				recTeams.push(p.team);
-			}
-		}
-
-		tes.forEach(stackDetector);
-		function stackDetector(x){
-			if(qbTeams.some(r => r == x.team) && recTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' STACK but CROWDED</option>';
-			} else if( qbTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' STACK</option>';
-			} else if( recTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' CROWDED</option>';
-			} else {
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>';
-			}
-		}
+// Pick from the best five available by ADP, steering toward an
+// eligible lineup as the team runs out of picks.
+function botChoice(team, randomize) {
+	var need = needsFor(team);
+	var left = settings.rounds - team.length;
+	var unmet = ['QB', 'RB', 'WR', 'TE', 'DST'].reduce(function (n, k) { return n + Math.max(0, need[k]); }, 0) + Math.max(0, need.FLEX);
+	var caps = { QB: settings.slots.QB + 1, TE: settings.slots.TE + 1, DST: settings.slots.DST };
+	var pool;
+	if (left <= unmet) {
+		pool = players.filter(function (x) {
+			return need[x.pos] > 0 || (need.FLEX > 0 && FLEX_POS.indexOf(x.pos) !== -1);
+		});
+	} else {
+		pool = players.filter(function (x) { return !(x.pos in caps) || countPos(team, x.pos) < caps[x.pos]; });
 	}
+	if (!pool.length) pool = players;
+	var top = pool.slice(0, 5);
+	if (!top.length) return null;
+	return randomize ? top[Math.floor(Math.random() * top.length)] : top[0];
+}
 
-		select += "</select> <br/> <button id='draft' onclick='playerDrafted()'>Draft</button>";
-		document.getElementById("playerList").innerHTML =  select;
-		displayRoster();
-		resetColor();
-		document.getElementById('te').style.backgroundColor = 'darkgrey';
-		all = false;
-		qb = false;
-		rb = false;
-		wr = false;
-		te = true;
-		flexx = false;
-		dstt = false;
-		
-	  }
-
-	  function displayFLEX() {
-		let select = "<button id='all' onclick='displayAll()'>ALL</button><button id='qb' onclick='displayQB()'>QB</button>";
-		select += "<button id='rb' onclick='displayRB()'>RB</button><button id='wr' onclick='displayWR()'>WR</button>";
-		select += "<button id='te' onclick='displayTE()'>TE</button><button id='flex' onclick='displayFLEX()'>FLEX</button>";
-		select += "<button id='dst' onclick='displayDST()'>DST</button><br/><select size = 6 name = 'players' id='select'>";
-		if(myteam == "empty"){
-			flex.forEach( x => select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>');
-		}
-		else{
-		var qbTeams = [];
-		var rbTeams = [];
-		var recTeams = [];
-
-		drafters[myteam-1].forEach(makeArrays)
-			
-		function makeArrays(p){
-			if(p.pos == "QB"){
-				qbTeams.push(p.team);
-			} else if(p.pos == "RB"){
-				rbTeams.push(p.team);
-			} else if(p.pos == "TE" || p.pos == "WR"){
-				recTeams.push(p.team);
-			}
-		}
-
-		flex.forEach(stackDetector);
-		function stackDetector(x){
-			if (x.pos == "RB" && rbTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' HANDCUFF </option>';
-			} else if( (x.pos == "WR" || x.pos == "TE") && qbTeams.some(r => r == x.team) && recTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' STACK but CROWDED</option>';
-			} else if( (x.pos == "WR" || x.pos == "TE") && qbTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' STACK</option>';
-			} else if( (x.pos == "WR" || x.pos == "TE") && recTeams.some(r => r == x.team)){
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+' CROWDED</option>';
-			} else {
-				select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>';
-			}
-		}
+// ---------- Pick clock ----------
+function startClock() {
+	stopClock();
+	if (settings.pickTime && isMyTurn()) {
+		clockDeadline = Date.now() + settings.pickTime * 1000;
+		clockTimer = setInterval(tickClock, 250);
 	}
-		select += "</select> <br/> <button id='draft' onclick='playerDrafted()'>Draft</button>";
-		document.getElementById("playerList").innerHTML =  select;
-		displayRoster();
-		resetColor();
-		document.getElementById('flex').style.backgroundColor = 'darkgrey';
-		all = false;
-		qb = false;
-		rb = false;
-		wr = false;
-		te = false;
-		flexx = true;
-		dstt = false;
-		
-	  }
+	renderClock();
+}
 
-	  function displayDST() {
-		let select = "<button id='all' onclick='displayAll()'>ALL</button><button id='qb' onclick='displayQB()'>QB</button>";
-		select += "<button id='rb' onclick='displayRB()'>RB</button><button id='wr' onclick='displayWR()'>WR</button>";
-		select += "<button id='te' onclick='displayTE()'>TE</button><button id='flex' onclick='displayFLEX()'>FLEX</button>";
-		select += "<button id='dst' onclick='displayDST()'>DST</button><br/><select size = 6 name = 'players' id='select'>";
-		dst.forEach( x=> select += '<option value="'+x.name+'"> '+x.adp+' - '+x.name+' - '+x.pos+' - '+x.team+' - Bye '+x.bye+'</option>');
-		select += "</select> <br/> <button id='draft' onclick='playerDrafted()'>Draft</button>";
-		document.getElementById("playerList").innerHTML =  select;
-		displayRoster();
-		resetColor();
-		document.getElementById('dst').style.backgroundColor = 'darkgrey';
-		all = false;
-		qb = false;
-		rb = false;
-		wr = false;
-		te = false;
-		flexx = false;
-		dstt = true;
-		
-	  }
+function stopClock() {
+	if (clockTimer) clearInterval(clockTimer);
+	clockTimer = null;
+	renderClock();
+}
 
-	  function chooseDisplay(){
-		  if(all){
-			  displayAll();
-		  } else if (qb){
-			  displayQB();
-		  } else if (rb){
-			  displayRB();
-		  } else if (wr){
-			  displayWR();
-		  } else if(te){
-			  displayTE();
-		  } else if (flexx){
-			  displayFLEX();
-		  } else if (dstt){
-			  displayDST();
-		  } 
-	  }
+function tickClock() {
+	if (Date.now() >= clockDeadline) autoPick();
+	else renderClock();
+}
 
-	  function resetColor(){
-		if(all){
-			document.getElementById('all').style.backgroundColor = '';
-		} else if (qb){
-			document.getElementById('qb').style.backgroundColor = '';
-		} else if (rb){
-			document.getElementById('rb').style.backgroundColor = '';
-		} else if (wr){
-			document.getElementById('wr').style.backgroundColor = '';
-		} else if(te){
-			document.getElementById('te').style.backgroundColor = '';
-		} else if (flexx){
-			document.getElementById('flex').style.backgroundColor = '';
-		} else if (dstt){
-			document.getElementById('dst').style.backgroundColor = '';
-		} 
+function renderClock() {
+	var el = document.getElementById('pick-clock');
+	if (!el) return;
+	if (!clockTimer) { el.hidden = true; return; }
+	var left = Math.max(0, Math.ceil((clockDeadline - Date.now()) / 1000));
+	el.hidden = false;
+	el.textContent = Math.floor(left / 60) + ':' + pad2(left % 60);
+	el.classList.toggle('is-low', left <= 10);
+	el.setAttribute('aria-label', left + ' seconds left to pick');
+}
+
+// Time ran out: take the top of the queue, or the best fit by ADP.
+function autoPick() {
+	stopClock();
+	if (!isMyTurn()) return;
+	autoset = false;
+	var qName = queue.find(function (n) { return players.some(function (p) { return p.name == n; }); });
+	var p = qName ? players.find(function (x) { return x.name == qName; }) : botChoice(drafters[myteam - 1], false);
+	if (!p) return;
+	var spot = currentPick().spot;
+	playerDrafted(p.name);
+	lastNote = "Time ran out, so " + p.name + " was auto-drafted at " + spot + ".";
+	renderPlayers();
+}
+
+// ---------- Settings dialog ----------
+function buildSettingsDialog() {
+	var d = document.createElement('dialog');
+	d.id = 'settingsDialog';
+	var clockOpts = CLOCK_CHOICES.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('');
+	var scoringOpts = Object.keys(SCORING).map(function (k) { return '<option value="' + k + '">' + SCORING[k] + '</option>'; }).join('');
+	var slotInputs = SLOT_ORDER.map(function (k) {
+		return '<label class="set-slot"><span>' + k + '</span><input type="number" name="slot-' + k + '" min="0" max="' + SLOT_LIMITS[k] + '" step="1" data-lock></label>';
+	}).join('');
+	d.innerHTML =
+		'<form method="dialog" id="settingsForm">' +
+			'<h2>Draft settings</h2>' +
+			'<p class="set-lock-note" hidden>The draft has started, so only the pick clock can change. Use Reset draft to change the rest.</p>' +
+			'<div class="set-grid">' +
+				'<label>Time per pick<select name="pickTime">' + clockOpts + '</select></label>' +
+				'<label>Scoring<select name="scoring" data-lock>' + scoringOpts + '</select></label>' +
+				'<label>Roster size (rounds)<input type="number" name="rounds" min="1" step="1" data-lock></label>' +
+			'</div>' +
+			'<fieldset><legend>Starting lineup</legend><div class="set-slots">' + slotInputs + '</div>' +
+				'<p class="set-bench" id="set-bench"></p></fieldset>' +
+			'<p class="set-error" id="set-error" role="alert"></p>' +
+			'<div class="set-actions">' +
+				'<button type="button" id="set-defaults">Reset to defaults</button>' +
+				'<span></span>' +
+				'<button type="button" id="set-cancel">Cancel</button>' +
+				'<button type="submit" id="set-save" class="set-primary">Save</button>' +
+			'</div>' +
+		'</form>';
+	document.body.appendChild(d);
+
+	var form = d.querySelector('form');
+	form.addEventListener('input', validateSettingsForm);
+	form.addEventListener('submit', function (e) {
+		e.preventDefault();
+		if (validateSettingsForm()) applySettings(readSettingsForm());
+		d.close();
+	});
+	d.querySelector('#set-cancel').addEventListener('click', function () { d.close(); });
+	d.querySelector('#set-defaults').addEventListener('click', function () {
+		var keepClock = draftStarted ? settings.pickTime : DEFAULTS.pickTime;
+		fillSettingsForm(draftStarted ? settings : DEFAULTS);
+		form.pickTime.value = keepClock;
+		validateSettingsForm();
+	});
+}
+
+function fillSettingsForm(s) {
+	var form = document.getElementById('settingsForm');
+	form.pickTime.value = s.pickTime;
+	form.scoring.value = s.scoring;
+	form.rounds.value = Math.min(s.rounds, maxRounds());
+	form.rounds.max = maxRounds();
+	SLOT_ORDER.forEach(function (k) { form['slot-' + k].value = s.slots[k]; });
+}
+
+function readSettingsForm() {
+	var form = document.getElementById('settingsForm');
+	var s = { pickTime: Number(form.pickTime.value), scoring: form.scoring.value, rounds: Number(form.rounds.value), slots: {} };
+	SLOT_ORDER.forEach(function (k) { s.slots[k] = Number(form['slot-' + k].value); });
+	return s;
+}
+
+function validateSettingsForm() {
+	var s = readSettingsForm();
+	var err = '';
+	var starters = starterCount(s.slots);
+	if (!Number.isInteger(s.rounds) || s.rounds < 1 || s.rounds > maxRounds()) {
+		err = 'Roster size must be between 1 and ' + maxRounds() + ' (the ADP list has ' + allPlayers.length + ' players for ' + TEAMS + ' teams).';
+	} else if (SLOT_ORDER.some(function (k) { return !Number.isInteger(s.slots[k]) || s.slots[k] < 0 || s.slots[k] > SLOT_LIMITS[k]; })) {
+		err = 'Each lineup slot must be a whole number within its limit.';
+	} else if (starters < 1) {
+		err = 'The lineup needs at least one starter.';
+	} else if (starters > s.rounds) {
+		err = 'The lineup has ' + starters + ' starters but only ' + s.rounds + ' roster spots.';
 	}
-	  
+	document.getElementById('set-error').textContent = err;
+	document.getElementById('set-bench').textContent = 'Starters: ' + starters + ' · Bench: ' + Math.max(0, s.rounds - starters);
+	document.getElementById('set-save').disabled = !!err;
+	return !err;
+}
 
-	  function playerDrafted(){
-			
-			if(draftStarted || autoset){
-				let e = document.getElementById('select');
-				let pd = e.options[e.selectedIndex].text;
-				let arr = pd.split(" - ");
-				let draftedPlayer = arr[1];
-				
-				
-				let picked = players.find( x => x.name == draftedPlayer);
+function openSettings() {
+	var d = document.getElementById('settingsDialog');
+	fillSettingsForm(settings);
+	d.querySelectorAll('[data-lock]').forEach(function (el) { el.disabled = draftStarted; });
+	d.querySelector('.set-lock-note').hidden = !draftStarted;
+	validateSettingsForm();
+	d.showModal();
+}
 
-				if(autoset){
-					picked.draftedAt = autocurrspot;
-					
-					if(draftStarted){
-						if(drafterPicks[myteam-1].some(x=> x == autocurrspot)){
-							drafters[myteam-1].push(picked);
-							displayRoster();
-						}
-					}
-					else if(team1Picks.some(x=> x  == autocurrspot)){
-						team1.push(picked);
-					} else if(team2Picks.some(x=> x == autocurrspot)){
-						team2.push(picked);
-					} else if(team3Picks.some(x=> x == autocurrspot)){
-						team3.push(picked);
-					} else if(team4Picks.some(x=> x == autocurrspot)){
-						team4.push(picked);
-					} else if(team5Picks.some(x=> x == autocurrspot)){
-						team5.push(picked);
-					} else if(team6Picks.some(x=> x== autocurrspot)){
-						team6.push(picked);
-					} else if(team7Picks.some(x=> x== autocurrspot)){
-						team7.push(picked);
-					} else if(team8Picks.some(x=> x== autocurrspot)){
-						team8.push(picked);
-					} else if(team9Picks.some(x=> x== autocurrspot)){
-						team9.push(picked);
-					} else if(team10Picks.some(x=> x== autocurrspot)){
-						team10.push(picked);
-					} 
+function applySettings(s) {
+	var rebuild = !draftStarted && (s.rounds !== settings.rounds || s.scoring !== settings.scoring);
+	var rescore = !draftStarted && s.scoring !== settings.scoring;
+	var clockChanged = s.pickTime !== settings.pickTime;
+	if (draftStarted) {
+		settings.pickTime = s.pickTime;
+	} else {
+		settings = s;
+	}
+	saveSettings();
+	document.getElementById('settingsSummary').textContent = settingsSummary();
 
-					
-					
-					document.getElementById(autocurrspot).innerHTML =  draftedPlayer;
-					document.getElementById(autocurrspot).value =  draftedPlayer;
-					if(picked.pos == "QB"){
-						document.getElementById(autocurrspot).style.backgroundColor = 'pink';
-					} else if (picked.pos == "RB"){
-						document.getElementById(autocurrspot).style.backgroundColor = 'lightgreen';
-					}else if (picked.pos == "WR"){
-						document.getElementById(autocurrspot).style.backgroundColor = 'lightblue';
-					} else if (picked.pos == "TE"){
-						document.getElementById(autocurrspot).style.backgroundColor = 'orange';
-					} else if (picked.pos == "DST"){
-						document.getElementById(autocurrspot).style.backgroundColor = 'brown';
-					}
-				} else {
-					picked.draftedAt = currSpot;
-					
-					drafters[myteam-1].push(picked);
-					document.getElementById(currSpot).innerHTML =  draftedPlayer;
-					document.getElementById(currSpot).value =  draftedPlayer;
-					if(picked.pos == "QB"){
-						document.getElementById(currSpot).style.backgroundColor = 'pink';
-					} else if (picked.pos == "RB"){
-						document.getElementById(currSpot).style.backgroundColor = 'lightgreen';
-					}else if (picked.pos == "WR"){
-						document.getElementById(currSpot).style.backgroundColor = 'lightblue';
-					} else if (picked.pos == "TE"){
-						document.getElementById(currSpot).style.backgroundColor = 'orange';
-					} else if (picked.pos == "DST"){
-						document.getElementById(currSpot).style.backgroundColor = 'brown';
-					}
-				}
-				
-				players = players.filter( x => x.name != draftedPlayer);
-				qbs = qbs.filter( x => x.name != draftedPlayer);
-				rbs = rbs.filter( x => x.name != draftedPlayer);
-				wrs = wrs.filter( x => x.name != draftedPlayer);
-				tes = tes.filter( x => x.name != draftedPlayer);
-				flex = flex.filter( x => x.name != draftedPlayer);
-				dst = dst.filter( x => x.name != draftedPlayer);
+	if (rescore) {
+		loadPlayers(settings.scoring).then(function () {
+			if (settings.rounds > maxRounds()) { settings.rounds = maxRounds(); saveSettings(); }
+			resetDraft();
+		}).catch(function (err) { console.error(err); });
+	} else if (rebuild) {
+		resetDraft();
+	} else {
+		if (clockChanged && isMyTurn()) startClock();
+		renderPlayers();
+	}
+}
 
-				if(autoset == false){
-					if (round % 2 == 0 && teamIndex == 1) {
-								teamIndex = 1;
-								round+=1;
-								currSpot = String(round) + ".01";
-					} else if (teamIndex == 1) {
-								teamIndex = 2;
-								currSpot = String(round) + ".02";
-					} else if (round % 2 == 0 && teamIndex == 2) {
-								teamIndex-=1;
-								currSpot = String(round) + ".10";
-					} else if (teamIndex == 2) {
-								teamIndex+=1;
-								currSpot = String(round) + ".03";
-					} else if (round % 2 == 0 && teamIndex == 3) {
-								teamIndex-=1;
-								currSpot = String(round) + ".09";
-					} else if (teamIndex == 3) {
-								teamIndex+=1;
-								currSpot = String(round) + ".04";
-					} else if (round % 2 == 0 && teamIndex == 4) {
-								teamIndex-=1;
-								currSpot = String(round) + ".08";
-					} else if(teamIndex == 4) {
-								teamIndex+=1;
-								currSpot = String(round) + ".05";
-					} else if (round % 2 == 0 && teamIndex == 5) {
-								teamIndex-=1;
-								currSpot = String(round) + ".07";
-					} else if (teamIndex == 5) {
-								teamIndex+=1;
-								currSpot = String(round) + ".06";
-					} else if (round % 2 == 0 && teamIndex == 6) {
-								teamIndex-=1;
-								currSpot = String(round) + ".06";
-					} else if (teamIndex == 6) {
-								teamIndex+=1;
-								currSpot = String(round) + ".07";
-					} else if (round % 2 == 0 && teamIndex == 7) {
-								teamIndex-=1;
-								currSpot = String(round) + ".05";
-					} else if (teamIndex == 7) {
-								teamIndex+=1;
-								currSpot = String(round) + ".08";
-					} else if (round % 2 == 0 && teamIndex == 8) {
-								teamIndex-=1;
-								currSpot = String(round) + ".04";
-					} else if (teamIndex == 8) {
-								teamIndex+=1;
-								currSpot = String(round) + ".09";
-					} else if (round % 2 == 0 && teamIndex == 9) {
-								teamIndex-=1;
-								currSpot = String(round) + ".03";
-					} else if (teamIndex == 9) {
-								teamIndex+=1;
-								currSpot = String(round) + ".10";
-					} else if (round % 2 == 0 && teamIndex == 10) {
-								teamIndex-=1;
-								currSpot = String(round) + ".02";
-					} else if (teamIndex == 10) {
-								teamIndex = 10;
-								if (round != 15) {
-									round+=1;
-									currSpot = String(round) + ".10";
-								} 
-					}
-					chooseDisplay();
-					drafting();
-				} else {
-					autoset =false;
-					
-					chooseDisplay();
-				}
-			}
-	  }
-
-	  function drafting(){
-
-			while (daCount <= 150) {
-				// teamIndex tracks which team is currently up, if it's 1 than team 1 is up
-				
-				if (teamIndex == 1 && myteam != '1') {
-					if(!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")){
-						randomSelect();
-					}
-					if (round % 2 == 1) {
-						teamIndex = 2;
-						currSpot = String(round) + ".02";
-					} else {
-						// round keeps track of the current round of the draft we are in
-						round+=1;
-						currSpot = String(round) + ".01";
-					}
-					daCount+=1;
-				} else if (teamIndex == 1 && myteam == '1') {
-					daCount+=1;
-					if (!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")) {
-						chooseDisplay();
-						break;
-					} else {
-						if (round % 2 == 1) {
-							teamIndex = 2;
-							currSpot = String(round) + ".02";
-						} else {
-							// round keeps track of the current round of the draft we are in
-							round+=1;
-							currSpot = String(round) + ".01";
-						}
-					}
-					
-					// if the current team is claimed and does not have someone drafted
-					// at this spot yet, then break the loop to allow the team to make their pick.	
-					
-				} else if (teamIndex == 2 && myteam != '2') {
-					if(!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")){
-						randomSelect();
-					}
-					if (round % 2 == 1) {
-						teamIndex = 3;
-						currSpot = String(round) + ".03";
-					} else {
-						teamIndex = 1;
-						currSpot = String(round) + ".10";
-					}
-					daCount+=1;
-				} else if (teamIndex == 2 && myteam == '2') {
-					daCount+=1;
-					
-					if (!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")) {
-						chooseDisplay();
-						break;
-					} else {
-						if (round % 2 == 1) {
-							teamIndex = 3;
-							currSpot = String(round) + ".03";
-						} else {
-							teamIndex = 1;
-							currSpot = String(round) + ".10";
-						}
-					}
-					
-					
-				} else if (teamIndex == 3 && myteam != '3') {
-					if(!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")){
-						randomSelect();
-					}
-					if (round % 2 == 1) {
-						teamIndex = 4;
-						currSpot = String(round) + ".04";
-					} else {
-						teamIndex = 2;
-						currSpot = String(round) + ".09";
-					}
-					daCount+=1;
-				} else if (teamIndex == 3 && myteam == '3') {
-					daCount+=1;
-					
-					if (!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")) {
-						chooseDisplay();
-						break;
-					} else {
-						if (round % 2 == 1) {
-							teamIndex = 4;
-							currSpot = String(round) + ".04";
-						} else {
-							teamIndex = 2;
-							currSpot = String(round) + ".09";
-						}
-					}
-					
-				} else if (teamIndex == 4 && myteam != '4') {
-					if(!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")){
-						randomSelect();
-					}
-					if (round % 2 == 1) {
-						teamIndex = 5;
-						currSpot = String(round) + ".05";
-					} else {
-						teamIndex = 3;
-						currSpot = String(round) + ".08";
-					}
-					daCount+=1;
-				} else if (teamIndex == 4 && myteam == '4') {
-					daCount+=1;
-					
-					if (!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")) {
-						chooseDisplay();
-						break;
-					} else {
-						if (round % 2 == 1) {
-							teamIndex = 5;
-							currSpot = String(round) + ".05";
-						} else {
-							teamIndex = 3;
-							currSpot = String(round) + ".08";
-						}
-					}
-	
-				} else if (teamIndex == 5 && myteam != '5') {
-					if(!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")){
-						randomSelect();
-					}
-					if (round % 2 == 1) {
-						teamIndex = 6;
-						currSpot = String(round) + ".06";
-					} else {
-						teamIndex = 4;
-						currSpot = String(round) + ".07";
-					}
-					daCount+=1;
-				} else if (teamIndex == 5 && myteam == '5') {
-					daCount+=1;
-					
-					if (!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")) {
-						chooseDisplay();
-						break;
-					} else {
-						if (round % 2 == 1) {
-							teamIndex = 6;
-							currSpot = String(round) + ".06";
-						} else {
-							teamIndex = 4;
-							currSpot = String(round) + ".07";
-						}
-					}
-			
-				} else if (teamIndex == 6 && myteam != '6') {
-					if(!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")){
-						randomSelect();
-					}
-					if (round % 2 == 1) {
-						teamIndex = 7;
-						currSpot = String(round) + ".07";
-					} else {
-						teamIndex = 5;
-						currSpot = String(round) + ".06";
-					}
-					daCount+=1;
-				} else if (teamIndex == 6 && myteam == '6') {
-					daCount+=1;
-					
-					if (!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")) {
-						chooseDisplay();
-						break;
-					} else {
-						if (round % 2 == 1) {
-							teamIndex = 7;
-							currSpot = String(round) + ".07";
-						} else {
-							teamIndex = 5;
-							currSpot = String(round) + ".06";
-						}
-					}
-					
-				} else if (teamIndex == 7 && myteam != '7') {
-					if(!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")){
-						randomSelect();
-					}
-					if (round % 2 == 1) {
-						teamIndex = 8;
-						currSpot = String(round) + ".08";
-					} else {
-						teamIndex = 6;
-						currSpot = String(round) + ".05";
-					}
-					daCount+=1;
-				} else if (teamIndex == 7 && myteam == '7') {
-					daCount+=1;
-					
-					if (!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")) {
-						chooseDisplay();
-						break;
-					} else {
-						if (round % 2 == 1) {
-							teamIndex = 8;
-							currSpot = String(round) + ".08";
-						} else {
-							teamIndex = 6;
-							currSpot = String(round) + ".05";
-						}
-					}
-			
-				} else if (teamIndex == 8 && myteam != '8') {
-					if(!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")){
-						randomSelect();
-					}
-					if (round % 2 == 1) {
-						teamIndex = 9;
-						currSpot = String(round) + ".09";
-					} else {
-						teamIndex = 7;
-						currSpot = String(round) + ".04";
-					}
-					daCount+=1;
-				} else if (teamIndex == 8 && myteam == '8') {
-					daCount+=1;
-					
-					if (!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")) {
-						chooseDisplay();
-						break;
-					} else {
-						if (round % 2 == 1) {
-							teamIndex = 9;
-							currSpot = String(round) + ".09";
-						} else {
-							teamIndex = 7;
-							currSpot = String(round) + ".04";
-						}
-					}
-					
-				}else if (teamIndex == 9 && myteam != '9') {
-					if(!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")){
-						randomSelect();
-					}
-					if (round % 2 == 1) {
-						teamIndex = 10;
-						currSpot = String(round) + ".10";
-					} else {
-						teamIndex = 8;
-						currSpot = String(round) + ".03";
-					}
-					daCount+=1;
-				} else if (teamIndex == 9 && myteam == '9') {
-					daCount+=1;
-					
-					if (!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")) {
-						chooseDisplay();
-						break;
-					} else {
-						if (round % 2 == 1) {
-							teamIndex = 10;
-							currSpot = String(round) + ".10";
-						} else {
-							teamIndex = 8;
-							currSpot = String(round) + ".03";
-						}
-					}
-					
-				}else if (teamIndex == 10 && myteam != '10') {
-					if(!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")){
-						randomSelect();
-					}
-					
-					if (Number(round) == 15){
-						chooseDisplay();
-						break;
-					}
-					if (round % 2 == 0) {
-						teamIndex = 9;
-						currSpot = String(round) + ".02";
-					} else {
-						round+=1;
-						currSpot = String(round) + ".01";
-					} 
-					daCount+=1;
-				} else if (teamIndex == 10 && myteam == '10') {
-					daCount+=1;
-					
-					if (!document.getElementById(currSpot).value.match("[a-zA-Z-.]+ [a-zA-Z-]+")) {
-						chooseDisplay();
-						break;
-					} else {
-						if (Number(round) == 15){
-							chooseDisplay();
-							break;
-						}
-						if (round % 2 == 0) {
-							teamIndex = 9;
-							currSpot = String(round) + ".02";
-						} else {
-							round+=1;
-							currSpot = String(round) + ".01";
-						} 
-					}
-					
-				}
-			}
-	  }
-
-	  function randomSelect(){
-			
-		let value = Math.floor(Math.random() * 5);
-		let qbb = false;
-		let currTeam = drafters[teamIndex-1];
-		let temp = [null,null,null,null,null];
-
-		if (currTeam.length == 12 && enoughDst(currTeam) == false && enoughQbs(currTeam) == false && enoughTes(currTeam)== false) {
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos == "QB" || players[i].pos == "TE" || players[i].pos == "DST") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-			
-		} else if (currTeam.length == 13 && enoughDst(currTeam) == false && enoughQbs(currTeam)== false) {
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos == "QB" ||  players[i].pos == "DST") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-			
-		} else if (currTeam.length == 13 && enoughDst(currTeam) == false && enoughTes(currTeam) == false) {
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos == "TE" || players[i].pos == "DST") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-			
-		} else if (currTeam.length == 13 && enoughQbs(currTeam) == false && enoughTes(currTeam) == false) {
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos == "QB" || players[i].pos == "TE") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-			
-		} else if (currTeam.length == 14 && enoughDst(currTeam) == false) {
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos == "DST") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-			
-		} else if (currTeam.length == 14 && enoughQbs(currTeam) == false) {
-		
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos == "QB") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-			
-		} else if (currTeam.length == 14 && enoughTes(currTeam) == false) {
-
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos == "TE") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-			
-		} else if (enoughQbs(currTeam) && enoughTes(currTeam) && enoughDst(currTeam)) {
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos != "QB" && players[i].pos != "TE" && players[i].pos != "DST") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-		} else if (enoughQbs(currTeam) && enoughTes(currTeam)) {
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos != "QB" && players[i].pos != "TE") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-		} else if (enoughQbs(currTeam) && enoughDst(currTeam)) {
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos != "QB" && players[i].pos != "DST") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-		} else if (enoughTes(currTeam) && enoughDst(currTeam)) {
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos != "TE" && players[i].pos != "DST") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-		} else if (enoughQbs(currTeam)) {
-			let five = 0;
-			
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos != 'QB') {
-					
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-			
-			
-		} else if (enoughTes(currTeam)) {
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos != "TE") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-		} else if (enoughDst(currTeam)) {
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {
-				if (players[i].pos != "DST") {
-					temp[five] = players[i];
-					five+=1;
-				}
-			}
-		} else {
-			
-			let five = 0;
-			for (let i = 0; five < 5; i+=1) {	
-				temp[five] = players[i];
-				five+=1;
-			}
-			
+// ---------- Roster ----------
+function displayRoster() {
+	var mine = myteam == 'empty' ? [] : drafters[myteam - 1].slice().sort(function (a, b) { return a.pickNo - b.pickNo; });
+	var left = mine.slice();
+	var rows = [];
+	function take(test) {
+		var i = left.findIndex(test);
+		return i < 0 ? null : left.splice(i, 1)[0];
+	}
+	SLOT_ORDER.forEach(function (slot) {
+		for (var i = 0; i < settings.slots[slot]; i++) {
+			rows.push([slot, take(slot == 'FLEX'
+				? function (x) { return FLEX_POS.indexOf(x.pos) !== -1; }
+				: function (x) { return x.pos == slot; })]);
 		}
-		
-		
-		let selected = temp[value] || temp.find(function(x){ return x !== null; });
-		if (!selected) return;
-		selected.draftedAt = currSpot;
-		currTeam.push(selected);
-		let draftedPlayer = selected.name;
-		document.getElementById(currSpot).innerHTML =  draftedPlayer;
-		document.getElementById(currSpot).value =  draftedPlayer;
-		if(selected.pos == "QB"){
-				document.getElementById(currSpot).style.backgroundColor = 'pink';
-			} else if (selected.pos == "RB"){
-				document.getElementById(currSpot).style.backgroundColor = 'lightgreen';
-			}else if (selected.pos == "WR"){
-				document.getElementById(currSpot).style.backgroundColor = 'lightblue';
-			} else if (selected.pos == "TE"){
-				document.getElementById(currSpot).style.backgroundColor = 'orange';
-			} else if (selected.pos == "DST"){
-				document.getElementById(currSpot).style.backgroundColor = 'brown';
-			}
-			
-		players = players.filter( x => x.name != draftedPlayer);
-		qbs = qbs.filter( x => x.name != draftedPlayer);
-		rbs = rbs.filter( x => x.name != draftedPlayer);
-		wrs = wrs.filter( x => x.name != draftedPlayer);
-		tes = tes.filter( x => x.name != draftedPlayer);
-		flex = flex.filter( x => x.name != draftedPlayer);
-		dst = dst.filter( x => x.name != draftedPlayer);
-	  }
+	});
+	left.forEach(function (p) { rows.push(['BN', p]); });
+	for (var b = left.length; b < benchCount(); b++) rows.push(['BN', null]);
 
-	  function enoughQbs(currTeam){
-		let myQbs = currTeam.filter(x => x.pos == "QB");
-		return myQbs.length >= 2;
-	  }
+	var html = '<table><tr><th>Slot</th><th>Player</th><th>Team</th><th>Bye</th></tr>';
+	rows.forEach(function (r) {
+		var p = r[1];
+		html += '<tr><td>' + r[0] + '</td><td>' + (p ? esc(p.name) : '') + '</td><td>' + (p ? esc(p.team) : '') + '</td><td>' + (p ? esc(p.bye) : '') + '</td></tr>';
+	});
+	document.getElementById('roster').innerHTML = html + '</table>';
+}
 
-	  function enoughTes(currTeam){
-		let myTes = currTeam.filter(x => x.pos == "TE");
-		return myTes.length >= 2;
-	  }
+// ---------- Player picker: position filters, search, star, queue ----------
+function loadStarred() {
+	try { return JSON.parse(localStorage.getItem(STAR_KEY) || '[]'); } catch (e) { return []; }
+}
 
-	  function enoughDst(currTeam){
-		let myDst = currTeam.filter(x => x.pos == "DST");
-		return myDst.length >= 1;
-	  }
+function saveStarred() {
+	try { localStorage.setItem(STAR_KEY, JSON.stringify(starred)); } catch (e) {}
+}
 
+function isStarred(name) { return starred.indexOf(name) !== -1; }
+function isQueued(name) { return queue.indexOf(name) !== -1; }
 
-		function sortPlayers(){
-			players.sort(function(a, b){return parseFloat(a.adp||999) - parseFloat(b.adp||999)});
-			qbs.sort(function(a, b){return parseFloat(a.adp||999) - parseFloat(b.adp||999)});
-			rbs.sort(function(a, b){return parseFloat(a.adp||999) - parseFloat(b.adp||999)});
-			wrs.sort(function(a, b){return parseFloat(a.adp||999) - parseFloat(b.adp||999)});
-			tes.sort(function(a, b){return parseFloat(a.adp||999) - parseFloat(b.adp||999)});
-			flex.sort(function(a, b){return parseFloat(a.adp||999) - parseFloat(b.adp||999)});
-			dst.sort(function(a, b){return a.adp - b.adp});
-		}
-		
+function esc(s) {
+	return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+		return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+	});
+}
 
-	  
+function poolFor(filter) {
+	if (filter == 'ALL') return players;
+	if (filter == 'STAR') return players.filter(function (p) { return isStarred(p.name); });
+	if (filter == 'FLEX') return players.filter(function (p) { return FLEX_POS.indexOf(p.pos) !== -1; });
+	return players.filter(function (p) { return p.pos == filter; });
+}
+
+function statusText() {
+	if (autoset) return 'Choose a player for pick ' + autocurrspot;
+	if (!draftStarted) return myteam == 'empty' ? 'Claim a team on the board, then press Start' : 'Press Start to begin';
+	if (draftDone) return 'Draft complete';
+	if (isMyTurn()) return (lastNote ? lastNote + ' ' : '') + "You're on the clock: pick " + currentPick().spot;
+	return '';
+}
+
+// STACK / HANDCUFF / CROWDED hints based on the user's roster so far
+function rosterTeams() {
+	var t = { qb: [], rb: [], rec: [] };
+	if (myteam == 'empty') return t;
+	drafters[myteam - 1].forEach(function (p) {
+		if (p.pos == 'QB') t.qb.push(p.team);
+		else if (p.pos == 'RB') t.rb.push(p.team);
+		else if (p.pos == 'WR' || p.pos == 'TE') t.rec.push(p.team);
+	});
+	return t;
+}
+
+function playerTags(x, t) {
+	var tags = [];
+	if (x.pos == 'QB' && t.rec.indexOf(x.team) !== -1) tags.push('STACK');
+	if (x.pos == 'RB' && t.rb.indexOf(x.team) !== -1) tags.push('HANDCUFF');
+	if (x.pos == 'WR' || x.pos == 'TE') {
+		if (t.qb.indexOf(x.team) !== -1) tags.push('STACK');
+		if (t.rec.indexOf(x.team) !== -1) tags.push('CROWDED');
+	}
+	return tags.map(function (g) { return '<span class="pl-tag tag-' + g.toLowerCase() + '">' + g + '</span>'; }).join('');
+}
+
+function buildPlayerPanel() {
+	var filters = ['ALL', 'QB', 'RB', 'WR', 'TE', 'FLEX', 'DST'];
+	var html = '<div class="pl-toolbar"><div class="pl-filters" role="group" aria-label="Filter by position">';
+	filters.forEach(function (f) { html += '<button type="button" data-filter="' + f + '">' + f + '</button>'; });
+	html += '<button type="button" data-filter="STAR">&#9733; Starred</button></div>';
+	html += '<input type="search" id="pl-search" placeholder="Search players or teams" aria-label="Search players">';
+	html += '<span id="pl-status" role="status"></span>';
+	html += '<span id="pick-clock" class="pick-clock" role="timer" hidden></span></div>';
+	html += '<p id="pl-note" class="pl-note" hidden></p>';
+	html += '<div id="pl-rows"></div>';
+	document.getElementById('playerList').innerHTML = html;
+
+	document.getElementById('pl-search').addEventListener('input', function (e) {
+		searchTerm = e.target.value.trim().toLowerCase();
+		document.getElementById('pl-rows').scrollTop = 0;
+		renderPlayers();
+	});
+	document.getElementById('draftDock').addEventListener('click', onDockClick);
+}
+
+function renderPlayers() {
+	var rowsEl = document.getElementById('pl-rows');
+	if (!rowsEl) return;
+
+	// Drop queued players that someone else has taken
+	queue = queue.filter(function (n) { return players.some(function (p) { return p.name == n; }); });
+
+	var can = canDraft();
+	var t = rosterTeams();
+	var list = poolFor(posFilter);
+	if (searchTerm) {
+		list = list.filter(function (p) {
+			return p.name.toLowerCase().indexOf(searchTerm) !== -1 || String(p.team).toLowerCase() === searchTerm;
+		});
+	}
+	var lockedTitle = draftStarted ? 'Wait for your pick' : 'Start the draft first';
+
+	var html = '<div class="pl-row pl-head" aria-hidden="true"><span></span><span>ADP</span><span>Player</span>' +
+		'<span>Pos</span><span class="pl-team">Team</span><span class="pl-bye">Bye</span><span></span><span></span></div>';
+	list.forEach(function (p) {
+		var star = isStarred(p.name);
+		var queued = isQueued(p.name);
+		html += '<div class="pl-row' + (star ? ' is-starred' : '') + '" data-name="' + esc(p.name) + '">' +
+			'<button type="button" class="pl-star" data-action="star" aria-pressed="' + star + '" title="' +
+				(star ? 'Unstar' : 'Star') + ' ' + esc(p.name) + '">' + (star ? '&#9733;' : '&#9734;') + '</button>' +
+			'<span class="pl-adp">' + esc(p.adp) + '</span>' +
+			'<span class="pl-name">' + esc(p.name) + playerTags(p, t) + '</span>' +
+			'<span class="pl-pos pos-' + esc(p.pos) + '">' + esc(p.pos) + '</span>' +
+			'<span class="pl-team">' + esc(p.team) + '</span>' +
+			'<span class="pl-bye">' + esc(p.bye) + '</span>' +
+			'<button type="button" class="pl-queue' + (queued ? ' is-queued' : '') + '" data-action="queue" aria-pressed="' + queued + '">' +
+				(queued ? '&#10003; Queued' : '+ Queue') + '</button>' +
+			'<button type="button" class="pl-draft" data-action="draft"' + (can ? '' : ' disabled title="' + lockedTitle + '"') + '>Draft</button>' +
+			'</div>';
+	});
+	if (!list.length) {
+		html += '<p class="pl-empty">' + (posFilter == 'STAR' && !searchTerm ? 'Star players to keep them handy here.' : 'No players match.') + '</p>';
+	}
+	rowsEl.innerHTML = html;
+
+	document.querySelectorAll('#playerList [data-filter]').forEach(function (b) {
+		var on = b.getAttribute('data-filter') == posFilter;
+		b.classList.toggle('is-active', on);
+		b.setAttribute('aria-pressed', on);
+	});
+	var status = document.getElementById('pl-status');
+	status.textContent = statusText();
+	status.classList.toggle('is-live', can);
+	var note = document.getElementById('pl-note');
+	note.textContent = adpNote;
+	note.hidden = !adpNote;
+
+	renderQueue(can);
+	displayRoster();
+}
+
+function renderQueue(can) {
+	var el = document.getElementById('queueList');
+	document.getElementById('q-count').textContent = queue.length ? '(' + queue.length + ')' : '';
+	if (!queue.length) {
+		el.innerHTML = '<li class="q-empty">Press + Queue on players you want next. When the clock runs out, the top of your queue is drafted for you.</li>';
+		return;
+	}
+	el.innerHTML = queue.map(function (n, i) {
+		var p = players.find(function (x) { return x.name == n; });
+		return '<li data-name="' + esc(n) + '">' +
+			'<span class="pl-pos pos-' + esc(p.pos) + '">' + esc(p.pos) + '</span>' +
+			'<span class="q-name">' + esc(n) + '</span>' +
+			'<button type="button" class="q-btn" data-action="up" title="Move up"' + (i ? '' : ' disabled') + '>&#8593;</button>' +
+			'<button type="button" class="q-btn" data-action="unqueue" title="Remove from queue">&times;</button>' +
+			'<button type="button" class="pl-draft" data-action="draft"' + (can ? '' : ' disabled') + '>Draft</button>' +
+			'</li>';
+	}).join('');
+}
+
+function onDockClick(e) {
+	var f = e.target.closest('[data-filter]');
+	if (f) {
+		posFilter = f.getAttribute('data-filter');
+		document.getElementById('pl-rows').scrollTop = 0;
+		renderPlayers();
+		return;
+	}
+	var btn = e.target.closest('[data-action]');
+	if (!btn || btn.disabled) return;
+	var holder = btn.closest('[data-name]');
+	if (!holder) return;
+	var name = holder.getAttribute('data-name');
+	var action = btn.getAttribute('data-action');
+	var inQueue = holder.tagName == 'LI';
+
+	if (action == 'draft') {
+		lastNote = '';
+		playerDrafted(name);
+		return;
+	} else if (action == 'star') {
+		if (isStarred(name)) starred = starred.filter(function (n) { return n != name; });
+		else starred.push(name);
+		saveStarred();
+	} else if (action == 'queue' || action == 'unqueue') {
+		if (isQueued(name)) queue = queue.filter(function (n) { return n != name; });
+		else if (action == 'queue') queue.push(name);
+	} else if (action == 'up') {
+		var i = queue.indexOf(name);
+		if (i > 0) { queue.splice(i, 1); queue.splice(i - 1, 0, name); }
+	}
+	renderPlayers();
+
+	// Keep keyboard focus on the same control after re-rendering
+	var scope = inQueue ? '#queueList' : '#pl-rows';
+	var again = document.querySelector(scope + ' [data-name="' + CSS.escape(name) + '"] [data-action="' + action + '"]');
+	if (again && !again.disabled) again.focus();
+}
+
+// ---------- Resizable dock ----------
+var DOCK_KEY = 'rflMockDraftDockH';
+var DOCK_MIN = 160;
+
+function dockMax() { return Math.max(DOCK_MIN, window.innerHeight - 120); }
+
+function setDockHeight(px, save) {
+	var h = Math.round(Math.min(dockMax(), Math.max(DOCK_MIN, px)));
+	document.documentElement.style.setProperty('--dock-h', h + 'px');
+	var handle = document.getElementById('dockHandle');
+	if (handle) {
+		handle.setAttribute('aria-valuenow', h);
+		handle.setAttribute('aria-valuemax', dockMax());
+	}
+	if (save) { try { localStorage.setItem(DOCK_KEY, h); } catch (e) {} }
+}
+
+function initDockResize() {
+	var dock = document.getElementById('draftDock');
+	var handle = document.createElement('div');
+	handle.id = 'dockHandle';
+	handle.className = 'dock-handle';
+	handle.tabIndex = 0;
+	handle.setAttribute('role', 'separator');
+	handle.setAttribute('aria-orientation', 'horizontal');
+	handle.setAttribute('aria-label', 'Resize player panel');
+	handle.setAttribute('aria-valuemin', DOCK_MIN);
+	handle.title = 'Drag to resize. Double-click to reset.';
+	dock.insertBefore(handle, dock.firstChild);
+
+	var saved = null;
+	try { saved = Number(localStorage.getItem(DOCK_KEY)) || null; } catch (e) {}
+	if (saved) setDockHeight(saved, false);
+
+	// Leave room under the board so the last round can scroll above the dock.
+	function syncPadding() { document.body.style.paddingBottom = (dock.offsetHeight + 24) + 'px'; }
+	if (window.ResizeObserver) new ResizeObserver(syncPadding).observe(dock);
+	syncPadding();
+	window.addEventListener('resize', function () {
+		if (dock.offsetHeight > dockMax()) setDockHeight(dockMax(), false);
+		syncPadding();
+	});
+
+	var startY = 0, startH = 0;
+	function onMove(e) { setDockHeight(startH + (startY - e.clientY), false); }
+	function onUp() {
+		handle.classList.remove('is-dragging');
+		document.body.classList.remove('dock-resizing');
+		window.removeEventListener('pointermove', onMove);
+		window.removeEventListener('pointerup', onUp);
+		setDockHeight(dock.offsetHeight, true);
+	}
+	handle.addEventListener('pointerdown', function (e) {
+		e.preventDefault();
+		startY = e.clientY;
+		startH = dock.offsetHeight;
+		handle.classList.add('is-dragging');
+		document.body.classList.add('dock-resizing');
+		window.addEventListener('pointermove', onMove);
+		window.addEventListener('pointerup', onUp);
+	});
+	handle.addEventListener('dblclick', function () {
+		document.documentElement.style.removeProperty('--dock-h');
+		try { localStorage.removeItem(DOCK_KEY); } catch (e) {}
+		handle.setAttribute('aria-valuenow', dock.offsetHeight);
+	});
+	handle.addEventListener('keydown', function (e) {
+		var step = e.shiftKey ? 80 : 20;
+		if (e.key === 'ArrowUp') setDockHeight(dock.offsetHeight + step, true);
+		else if (e.key === 'ArrowDown') setDockHeight(dock.offsetHeight - step, true);
+		else return;
+		e.preventDefault();
+	});
+	handle.setAttribute('aria-valuenow', dock.offsetHeight);
+	handle.setAttribute('aria-valuemax', dockMax());
+}

@@ -1,30 +1,30 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-team="goofyGod">
 <head>
     <title>Goofy God</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../components/theme.css">
+    <link rel="stylesheet" href="./team-colors.css">
 </head>
 
 <body>
-    <header id="header">
-        <div class="container">
-            <img src=".\jason background.png" width="100%" />
-
-            <!--<div class="top-left">
-                     <h1 style="font-size:30px;">Goofy God</h1>
-                     10th place
-                     <br />6-10 -->
+    <header class="team-hero" style="--team-logo: url('./teamLogos/goofyGodLogo.png')">
+        <div class="team-hero-inner">
+            <div class="team-badge is-photo"><img src="./teamLogos/goofyGodLogo.png" alt="Goofy God logo"></div>
+            <div class="team-hero-text">
+                <p class="team-eyebrow">RFL Franchise</p>
+                <h1 class="team-name">Goofy God</h1>
+                <ul class="team-meta" id="team-meta" aria-label="Team summary"></ul>
             </div>
-
-        </header>
+        </div>
+    </header>
         <script>
             window.pageVideosLabel = "Team Videos";
             window.pageVideosContent = `<a href="https://youtu.be/P7_FmVH7S04">Jason sweeps The Dictator in 2019</a><a href="https://youtu.be/6bHGWW_3DP0">Fear The Many Faced God</a><a href="https://youtu.be/djZ-xDCc-4o">Jason's 2020 Fantasy Team Annoucement</a>`;
         </script>
-        <div id="topnav-container"></div>
-        <script src="nav.js"></script>
+        <script src="../components/sidenav.js"></script>
         <section>
             <nav id="nav">
 
@@ -115,24 +115,8 @@
             </article>
         </section>
 
-        <script>
-            window.onscroll = function() {myFunction()};
 
-            var navbar = document.getElementsByClassName("topnav").item(0);
-            var sticky = navbar.offsetTop;
-
-            function myFunction() {
-            if (window.pageYOffset >= sticky) {
-            navbar.classList.add("sticky")
-            } else {
-            navbar.classList.remove("sticky");
-            }
-            }
-        </script>
-
-        <footer>
-            <p><a href="./index.html"><img src=".\RFL LOGO.png" width="100px" /></a></p>
-        </footer>
+        <script src="../components/footer.js"></script>
 
 
         </p>
@@ -140,6 +124,7 @@
     <script src="../data/teams.js"></script>
         <script>
             RFL.ready.then(function () {
+                RFL.renderTeamHeader(document.getElementById('team-meta'), 'goofyGod');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'goofyGod');
                 RFL.renderRoster(document.getElementById('team-roster'), 'goofyGod');
             });
