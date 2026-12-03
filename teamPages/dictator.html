@@ -84,6 +84,9 @@
 				<h1>Basic Information</h1>
                 <div id="team-info"></div>
 
+                <h1>Trophy Case</h1>
+                <div id="trophy-case" class="trophy-case"></div>
+
                 <h1>Biography</h1>
 				<p>
 					The Dictator is recognized as the founding franchise of the RFL. Since the league’s inception, team owner Jeremy Harley has also served as the league’s 
@@ -235,6 +238,7 @@
             RFL.ready.then(function () {
                 RFL.renderTeamHeader(document.getElementById('team-meta'), 'dictator');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'dictator');
+                RFL.renderTrophyCase(document.getElementById('trophy-case'), 'dictator');
                 RFL.renderRoster(document.getElementById('team-roster'), 'dictator');
             });
         </script>

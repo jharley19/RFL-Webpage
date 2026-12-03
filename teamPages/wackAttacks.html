@@ -93,6 +93,9 @@
                 <h1>Basic Information</h1>
                 <div id="team-info"></div>
 
+                <h1>Trophy Case</h1>
+                <div id="trophy-case" class="trophy-case"></div>
+
                 <h1>Biography</h1>
                 <p>
                     The Wack Attacks entered the RFL in 2021 following the league’s most extensive search for a new manager to date. Owner Zach Zalovick had no prior affiliation 
@@ -151,6 +154,7 @@
             RFL.ready.then(function () {
                 RFL.renderTeamHeader(document.getElementById('team-meta'), 'wackAttacks');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'wackAttacks');
+                RFL.renderTrophyCase(document.getElementById('trophy-case'), 'wackAttacks');
                 RFL.renderRoster(document.getElementById('team-roster'), 'wackAttacks');
             });
         </script>

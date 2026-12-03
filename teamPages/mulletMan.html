@@ -39,6 +39,9 @@
                 <h1>Basic Information</h1>
                 <div id="team-info"></div>
 
+                <h1>Trophy Case</h1>
+                <div id="trophy-case" class="trophy-case"></div>
+
                 <h1>Biography</h1>
                 <p>
                     The Mullet Man entered the RFL in 2018 and immediately discovered just how unforgiving the league could be. Their inaugural draft proved 
@@ -133,6 +136,7 @@
             RFL.ready.then(function () {
                 RFL.renderTeamHeader(document.getElementById('team-meta'), 'mulletMan');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'mulletMan');
+                RFL.renderTrophyCase(document.getElementById('trophy-case'), 'mulletMan');
                 RFL.renderRoster(document.getElementById('team-roster'), 'mulletMan');
             });
         </script>

@@ -38,6 +38,9 @@
                 <h1>Basic Information</h1>
                 <div id="team-info"></div>
 
+                <h1>Trophy Case</h1>
+                <div id="trophy-case" class="trophy-case"></div>
+
                 <h1>Biography</h1>
                 <p>
                     The Goofy God entered the league in 2018 and immediately established themselves as a legitimate contender. In their inaugural 
@@ -126,6 +129,7 @@
             RFL.ready.then(function () {
                 RFL.renderTeamHeader(document.getElementById('team-meta'), 'goofyGod');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'goofyGod');
+                RFL.renderTrophyCase(document.getElementById('trophy-case'), 'goofyGod');
                 RFL.renderRoster(document.getElementById('team-roster'), 'goofyGod');
             });
         </script>
