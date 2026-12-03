@@ -37,110 +37,11 @@
                 padding: 0;
             }
 
-
-
-
-
-        /* Style the footer */
-        footer {
-            background-color: midnightblue;
-            padding: 10px;
-            text-align: center;
-            color: white;
-        }
-
         .topleft {
             position: absolute;
             top: 40px;
             left: 144px;
             font-size: 18px;
-        }
-
-        /* Style the top navigation bar */
-        .topnav {
-            background-color: #333;
-            min-height: 48px;
-        }
-
-            /* Style the topnav links */
-            .topnav a {
-                float: left;
-                display: block;
-                color: #f2f2f2;
-                text-align: center;
-                padding: 14px 16px;
-                text-decoration: none;
-            }
-
-                /* Change color on hover */
-                .topnav a:hover {
-                    background-color: red;
-                    color: black;
-                }
-
-        ul {
-            list-style-type: none;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background-color: black;
-        }
-
-        li {
-            float: left;
-        }
-
-        .dropdown {
-            float: left;
-            overflow: hidden;
-        }
-
-            .dropdown .dropbtn {
-                font-size: 16px;
-                border: none;
-                outline: none;
-                padding: 14px 16px;
-                background-color: black;
-                font-family: inherit;
-                margin: 0;
-            }
-
-            .navbar a:hover, .dropdown:hover .dropbtn {
-                background-color: red;
-            }
-
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            background-color: #f9f9f9;
-            min-width: 160px;
-            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-            z-index: 1;
-        }
-
-            .dropdown-content a {
-                float: none;
-                color: black;
-                padding: 12px 16px;
-                text-decoration: none;
-                display: block;
-                text-align: left;
-            }
-
-                .dropdown-content a:hover {
-                    background-color: #ddd;
-                }
-
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
-
-        /* Responsive layout - when the screen is less than 400px wide, make the navigation links stack on top of each other instead of next to each other */
-        @media screen and (max-width: 400px) {
-            .topnav a {
-                float: none;
-                width: 100%;
-            }
         }
 
         /* Responsive layout - makes the two columns/boxes stack on top of each other instead of next to each other, on small screens */
@@ -167,16 +68,8 @@
             background-color: #dddddd;
         }
 
-        .sticky {
-            position: fixed;
-            top: 0;
-            width: 100%;
-        }
-
-            .sticky + .article {
-                padding-top: 60px;
-            }
     </style>
+    <link rel="stylesheet" href="./components/theme.css">
 </head>
 
 <body>
@@ -187,25 +80,16 @@
     </header>
 
 
-    <div id="topnav-container"></div>
-    <script src="nav.js"></script>
+    <script src="./components/sidenav.js"></script>
     <p>
 
     </p>
-    <!--Early TE = w first 5 picks-->
-    <!--Early QB = w first 5 picks-->
-    <!--RB Heavy = 2 RBs w first 2 picks-->
-    <!--Zero RB  = 0 RBs w first 2 picks-->
      <table>
         <tr>
             <th>2025 Final Standings</th>
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -214,10 +98,6 @@
             <td>Maryland Marijuanas</td>
             <td>11-6</td>
             <td>64.70</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1947.94</td>
             <td>1830.62</td>
         </tr>
@@ -226,10 +106,6 @@
             <td>Sleepy Nick</td>
             <td>10-7</td>
             <td>58.82</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1963.60</td>
             <td>1947.94</td>
         </tr>
@@ -238,10 +114,6 @@
             <td>Mullet Man</td>
             <td>13-4</td>
             <td>76.47</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1994.98</td>
             <td>1760.32</td>
         </tr>
@@ -250,10 +122,6 @@
             <td>The Hurts Helicopters</td>
             <td>9-8</td>
             <td>47.05</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>2015.24</td>
             <td>1923.72</td>
         </tr>
@@ -262,10 +130,6 @@
             <td>Big Ounce</td>
             <td>7-10</td>
             <td>41.17</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1958.60</td>
             <td>1879.18</td>
         </tr>
@@ -274,10 +138,6 @@
             <td>The Red Army</td>
             <td>9-8</td>
             <td>52.94</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1905.38</td>
             <td>1748.48</td>
         </tr>
@@ -286,10 +146,6 @@
             <td>Wack Attacks</td>
             <td>8-9</td>
             <td>47.05</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1817.64</td>
             <td>1871.54</td>
         </tr>
@@ -298,10 +154,6 @@
             <td>Goofy God</td>
             <td>8-9</td>
             <td>47.05</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1907.20</td>
             <td>1940.36</td>
         </tr>
@@ -310,10 +162,6 @@
             <td>The Dictator</td>
             <td>6-10</td>
             <td>31.25</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1671.62</td>
             <td>1899.10</td>
         </tr>
@@ -322,10 +170,6 @@
             <td>Gruden's Plan</td>
             <td>3-13</td>
             <td>18.75</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1611.36</td>
             <td>2117.34</td>
         </tr>
@@ -338,10 +182,6 @@
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -350,10 +190,6 @@
             <td>Wack Attacks</td>
             <td>11-6</td>
             <td>64.70</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1911.16</td>
             <td>1878.62</td>
 
@@ -363,10 +199,6 @@
             <td>Big Ounce</td>
             <td>9-8</td>
             <td>64.70</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1952.54</td>
             <td>1754.18</td>
 
@@ -376,10 +208,6 @@
             <td>Goofy God</td>
             <td>10-7</td>
             <td>58.82</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>2305.72</td>
             <td>1980.92</td>
         </tr>
@@ -388,10 +216,6 @@
             <td>Gruden's Plan</td>
             <td>9-8</td>
             <td>47.05</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>2019.16</td>
             <td>1940.66</td>
         </tr>
@@ -400,10 +224,6 @@
             <td>Maryland Marijuanas</td>
             <td>10-7</td>
             <td>58.82</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1981.88</td>
             <td>1966.44</td>
         </tr>
@@ -412,10 +232,6 @@
             <td>The Dictator</td>
             <td>9-8</td>
             <td>52.94</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1877.48</td>
             <td>1843.46</td>
         </tr>
@@ -424,10 +240,6 @@
             <td>The Hurts Helicopters</td>
             <td>9-8</td>
             <td>52.94</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1891.58</td>
             <td>1841.44</td>
         </tr>
@@ -436,10 +248,6 @@
             <td>The Red Army</td>
             <td>7-10</td>
             <td>41.17</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1731.84</td>
             <td>1831.90</td>
         </tr>
@@ -448,10 +256,6 @@
             <td>Mullet Man</td>
             <td>6-10</td>
             <td>31.25</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1558.12</td>
             <td>1930.92</td>
         </tr>
@@ -460,10 +264,6 @@
             <td>Sleepy Nick</td>
             <td>4-12</td>
             <td>25.00</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1610.46</td>
             <td>1871.40</td>
         </tr>
@@ -476,10 +276,6 @@
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -488,10 +284,6 @@
             <td>Mullet Man</td>
             <td>10-7</td>
             <td>64.70</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1911.16</td>
             <td>1878.62</td>
 
@@ -501,10 +293,6 @@
             <td>Gruden's Plan</td>
             <td>10-7</td>
             <td>64.70</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1952.54</td>
             <td>1754.18</td>
 
@@ -514,10 +302,6 @@
             <td>Goofy God</td>
             <td>11-6</td>
             <td>58.82</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>2305.72</td>
             <td>1980.92</td>
         </tr>
@@ -526,10 +310,6 @@
             <td>Maryland Marijuanas</td>
             <td>10-7</td>
             <td>47.05</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>2019.16</td>
             <td>1940.66</td>
         </tr>
@@ -538,10 +318,6 @@
             <td>The Red Army</td>
             <td>8-9</td>
             <td>58.82</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1981.88</td>
             <td>1966.44</td>
         </tr>
@@ -550,10 +326,6 @@
             <td>Wack Attacks</td>
             <td>8-9</td>
             <td>52.94</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1877.48</td>
             <td>1843.46</td>
         </tr>
@@ -562,10 +334,6 @@
             <td>Sleepy Nick</td>
             <td>9-8</td>
             <td>52.94</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1891.58</td>
             <td>1841.44</td>
         </tr>
@@ -574,10 +342,6 @@
             <td>The Dictator</td>
             <td>7-10</td>
             <td>41.17</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1731.84</td>
             <td>1831.90</td>
         </tr>
@@ -586,10 +350,6 @@
             <td>Big Ounce</td>
             <td>6-10</td>
             <td>31.25</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1558.12</td>
             <td>1930.92</td>
         </tr>
@@ -598,10 +358,6 @@
             <td>The Hurts Helicopter</td>
             <td>5-11</td>
             <td>25.00</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1610.46</td>
             <td>1871.40</td>
         </tr>
@@ -614,10 +370,6 @@
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -626,10 +378,6 @@
             <td>Sleepy Nick</td>
             <td>11-6</td>
             <td>64.70</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1911.16</td>
             <td>1878.62</td>
 
@@ -639,10 +387,6 @@
             <td>The Dictator</td>
             <td>11-6</td>
             <td>64.70</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1952.54</td>
             <td>1754.18</td>
 
@@ -652,10 +396,6 @@
             <td>The Hurts Helicopter</td>
             <td>10-7</td>
             <td>58.82</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>2305.72</td>
             <td>1980.92</td>
         </tr>
@@ -664,10 +404,6 @@
             <td>Mullet Man</td>
             <td>8-9</td>
             <td>47.05</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>2019.16</td>
             <td>1940.66</td>
         </tr>
@@ -676,10 +412,6 @@
             <td>The Red Army</td>
             <td>10-7</td>
             <td>58.82</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1981.88</td>
             <td>1966.44</td>
         </tr>
@@ -688,10 +420,6 @@
             <td>Maryland Marijuanas</td>
             <td>9-8</td>
             <td>52.94</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1877.48</td>
             <td>1843.46</td>
         </tr>
@@ -700,10 +428,6 @@
             <td>Big Ounce</td>
             <td>9-8</td>
             <td>52.94</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1891.58</td>
             <td>1841.44</td>
         </tr>
@@ -712,10 +436,6 @@
             <td>Wack Attacks</td>
             <td>7-10</td>
             <td>41.17</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1731.84</td>
             <td>1831.90</td>
         </tr>
@@ -724,10 +444,6 @@
             <td>Goofy God</td>
             <td>5-11</td>
             <td>31.25</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1558.12</td>
             <td>1930.92</td>
         </tr>
@@ -736,10 +452,6 @@
             <td>Gruden's Plan</td>
             <td>4-12</td>
             <td>25.00</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1610.46</td>
             <td>1871.40</td>
         </tr>
@@ -752,10 +464,6 @@
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -764,10 +472,6 @@
             <td>The Hurts Helicopter</td>
             <td>10-7</td>
             <td>58.82</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1859.70</td>
             <td>1831.36</td>
 
@@ -777,10 +481,6 @@
             <td>The Dictator</td>
             <td>9-8</td>
             <td>52.94</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1808.00</td>
             <td>1734.52</td>
 
@@ -790,10 +490,6 @@
             <td>Maryland Marijuanas</td>
             <td>10-7</td>
             <td>58.82</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1945.54</td>
             <td>1716.48</td>
         </tr>
@@ -802,10 +498,6 @@
             <td>Big Ounce</td>
             <td>9-8</td>
             <td>52.94</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1788.36</td>
             <td>1747.42</td>
         </tr>
@@ -814,10 +506,6 @@
             <td>Mullet Man</td>
             <td>10-7</td>
             <td>58.82</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1761.58</td>
             <td>1656.16</td>
         </tr>
@@ -826,10 +514,6 @@
             <td>Sleepy Nick</td>
             <td>8-9</td>
             <td>47.05</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1672.38</td>
             <td>1774.44</td>
         </tr>
@@ -838,10 +522,6 @@
             <td>Wack Attacks</td>
             <td>8-9</td>
             <td>47.05</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1773.72</td>
             <td>1671.82</td>
         </tr>
@@ -850,10 +530,6 @@
             <td>Gruden's Plan</td>
             <td>7-10</td>
             <td>41.17</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1582.06</td>
             <td>1662.34</td>
         </tr>
@@ -862,10 +538,6 @@
             <td>The Red Army</td>
             <td>7-9</td>
             <td>43.75</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1612.30</td>
             <td>1774.26</td>
         </tr>
@@ -874,10 +546,6 @@
             <td>Goofy God</td>
             <td>6-10</td>
             <td>37.50</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1549.86</td>
             <td>1784.70</td>
         </tr>
@@ -891,10 +559,6 @@
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -903,10 +567,6 @@
             <td>Gruden's Plan</td>
             <td>13-3</td>
             <td>81.25</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1799.32</td>
             <td>1464.60</td>
 
@@ -916,10 +576,6 @@
             <td>The Hurts Helicopter</td>
             <td>13-3</td>
             <td>81.25</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1861.40</td>
             <td>1578.28</td>
 
@@ -929,10 +585,6 @@
             <td>Maryland Marijuanas</td>
             <td>9-7</td>
             <td>56.25</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1560.16</td>
             <td>1506.80</td>
         </tr>
@@ -941,10 +593,6 @@
             <td>Sleepy Nick</td>
             <td>7-9</td>
             <td>43.75</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1544.12</td>
             <td>1598.16</td>
         </tr>
@@ -953,10 +601,6 @@
             <td>Goofy God</td>
             <td>7-9</td>
             <td>43.75</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1589.12</td>
             <td>1799.34</td>
         </tr>
@@ -965,10 +609,6 @@
             <td>Babylon</td>
             <td>7-9</td>
             <td>43.75</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1748.48</td>
             <td>1848.26</td>
         </tr>
@@ -977,10 +617,6 @@
             <td>Mullet Man</td>
             <td>7-9</td>
             <td>43.75</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1579.50</td>
             <td>1615.62</td>
         </tr>
@@ -989,10 +625,6 @@
             <td>Big Ounce</td>
             <td>5-11</td>
             <td>31.25</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1588.98</td>
             <td>1636.22</td>
         </tr>
@@ -1001,10 +633,6 @@
             <td>The Dictator</td>
             <td>6-9</td>
             <td>40.00</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1507.50</td>
             <td>1595.74</td>
         </tr>
@@ -1013,10 +641,6 @@
             <td>The Red Army</td>
             <td>5-10</td>
             <td>33.33</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1570.28</td>
             <td>1705.84</td>
         </tr>
@@ -1030,10 +654,6 @@
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -1042,10 +662,6 @@
             <td>Big Ounce</td>
             <td>13-3</td>
             <td>81.25</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1717.46</td>
             <td>1591.12</td>
 
@@ -1055,10 +671,6 @@
             <td>Maryland Marijuanas</td>
             <td>11-5</td>
             <td>68.75</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1624.30</td>
             <td>1516.94</td>
 
@@ -1068,10 +680,6 @@
             <td>Babylon</td>
             <td>10-6</td>
             <td>62.50</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1673.94</td>
             <td>1535.64</td>
         </tr>
@@ -1080,10 +688,6 @@
             <td>Goofy God</td>
             <td>9-7</td>
             <td>56.25</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1696.00</td>
             <td>1545.84</td>
         </tr>
@@ -1092,10 +696,6 @@
             <td>Mullet Man</td>
             <td>9-7</td>
             <td>56.25</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1559.72</td>
             <td>1508.74</td>
         </tr>
@@ -1104,10 +704,6 @@
             <td>The Dictator</td>
             <td>7-9</td>
             <td>43.75</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1531.90</td>
             <td>1649.72</td>
         </tr>
@@ -1116,10 +712,6 @@
             <td>The Washington Buttkickers</td>
             <td>6-10</td>
             <td>37.50</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1597.96</td>
             <td>1636.40</td>
         </tr>
@@ -1128,10 +720,6 @@
             <td>Gruden's Plan</td>
             <td>5-11</td>
             <td>31.25</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1579.76</td>
             <td>1681.86</td>
         </tr>
@@ -1140,10 +728,6 @@
             <td>The Red Army</td>
             <td>6-9</td>
             <td>40.00</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1526.62</td>
             <td>1657.00</td>
         </tr>
@@ -1152,10 +736,6 @@
             <td>The Hurts Helicopter</td>
             <td>3-12</td>
             <td>20.00</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1459.32</td>
             <td>1643.72</td>
         </tr>
@@ -1168,10 +748,6 @@
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -1180,10 +756,6 @@
             <td>Big Ounce</td>
             <td>12-4</td>
             <td>75.00</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1732.60</td>
             <td>1673.42</td>
 
@@ -1193,10 +765,6 @@
             <td>Cookie Charizards</td>
             <td>12-4</td>
             <td>75.00</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1702.42</td>
             <td>1585.16</td>
 
@@ -1206,10 +774,6 @@
             <td>The Dictator</td>
             <td>10-6</td>
             <td>62.50</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1836.54</td>
             <td>1555.32</td>
         </tr>
@@ -1218,10 +782,6 @@
             <td>Goofy God</td>
             <td>10-6</td>
             <td>62.50</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1583.76</td>
             <td>1395.24</td>
         </tr>
@@ -1230,10 +790,6 @@
             <td>The Hurts Helicopter</td>
             <td>9-7</td>
             <td>56.25</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1630.08</td>
             <td>1685.32</td>
         </tr>
@@ -1242,10 +798,6 @@
             <td>The Red Army</td>
             <td>5-11</td>
             <td>31.25</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1584.12</td>
             <td>1708.34</td>
         </tr>
@@ -1254,10 +806,6 @@
             <td>Babylon</td>
             <td>10-6</td>
             <td>62.50</td>
-            <td>no</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1690.72</td>
             <td>1516.58</td>
         </tr>
@@ -1266,10 +814,6 @@
             <td>Maryland Marijuanas</td>
             <td>6-10</td>
             <td>37.50</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
-            <td>no</td>
             <td>1591.74</td>
             <td>1704.36</td>
         </tr>
@@ -1278,10 +822,6 @@
             <td>Mullet Man</td>
             <td>2-12</td>
             <td>14.28</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1357.58</td>
             <td>1645.06</td>
         </tr>
@@ -1290,10 +830,6 @@
             <td>Gruden's Plan</td>
             <td>2-12</td>
             <td>14.28</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1335.24</td>
             <td>1576.00</td>
         </tr>
@@ -1306,10 +842,6 @@
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -1318,10 +850,6 @@
             <td>The Dictator</td>
             <td>10-6</td>
             <td>62.50</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1470.12</td>
             <td>1281.64</td>
 
@@ -1331,10 +859,6 @@
             <td>Cookie Charizards</td>
             <td>10-6</td>
             <td>62.50</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1391.94</td>
             <td>1264.18</td>
 
@@ -1344,10 +868,6 @@
             <td>Babylon</td>
             <td>11-5</td>
             <td>68.75</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1324.44</td>
             <td>1274.36</td>
         </tr>
@@ -1356,10 +876,6 @@
             <td>The Red Army</td>
             <td>9-7</td>
             <td>56.25</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1455.90</td>
             <td>1274.36</td>
         </tr>
@@ -1368,10 +884,6 @@
             <td>Big Ounce</td>
             <td>9-7</td>
             <td>56.25</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1282.56</td>
             <td>1385.90</td>
         </tr>
@@ -1380,10 +892,6 @@
             <td>Gruden's Plan</td>
             <td>6-10</td>
             <td>37.50</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1139.16</td>
             <td>1269.98</td>
         </tr>
@@ -1392,10 +900,6 @@
             <td>The Hurts Helicopter</td>
             <td>8-8</td>
             <td>50.00</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1211.04</td>
             <td>1274.72</td>
         </tr>
@@ -1404,10 +908,6 @@
             <td>Maryland Marijuanas</td>
             <td>1-15</td>
             <td>06.25</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1120.32</td>
             <td>1372.44</td>
         </tr>
@@ -1420,10 +920,6 @@
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -1432,10 +928,6 @@
             <td>Cookie Charizards</td>
             <td>11-5</td>
             <td>68.75</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1310.60</td>
             <td>1127.08</td>
 
@@ -1445,10 +937,6 @@
             <td>Benskins</td>
             <td>8-8</td>
             <td>50.00</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1016.56</td>
             <td>1051.78</td>
         </tr>
@@ -1457,10 +945,6 @@
             <td>The Dictator</td>
             <td>12-4</td>
             <td>75.00</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1470.12</td>
             <td>1281.64</td>
 
@@ -1470,10 +954,6 @@
             <td>Maryland Marijuanas</td>
             <td>11-5</td>
             <td>68.75</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1385.52</td>
             <td>1181.58</td>
         </tr>
@@ -1482,10 +962,6 @@
             <td>The Red Army</td>
             <td>8-8</td>
             <td>68.75</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1126.60</td>
             <td>1061.06</td>
         </tr>
@@ -1494,10 +970,6 @@
             <td>Huntingtown Hurricanes</td>
             <td>5-10</td>
             <td>33.33</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>858.00</td>
             <td>1078.32</td>
         </tr>
@@ -1506,10 +978,6 @@
             <td>Sleepy Nick</td>
             <td>7-9</td>
             <td>43.75</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1017.88</td>
             <td>1019.08</td>
         </tr>
@@ -1518,10 +986,6 @@
             <td>The Winners</td>
             <td>2-12</td>
             <td>14.28</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>565.20</td>
             <td>1223.22</td>
         </tr>
@@ -1534,10 +998,6 @@
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -1546,10 +1006,6 @@
             <td>The Dictator</td>
             <td>13-3</td>
             <td>81.25</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1334.56</td>
             <td>740.16</td>
 
@@ -1559,10 +1015,6 @@
             <td>Huntingtown Hurricanes</td>
             <td>11-5</td>
             <td>68.75</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1400.78</td>
             <td>887.78</td>
         </tr>
@@ -1571,10 +1023,6 @@
             <td>The Indian Spartans</td>
             <td>11-5</td>
             <td>68.75</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1338.52</td>
             <td>782.36</td>
         </tr>
@@ -1583,10 +1031,6 @@
             <td>The Winners</td>
             <td>10-6</td>
             <td>62.50</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>954.14</td>
             <td>847.74</td>
         </tr>
@@ -1595,10 +1039,6 @@
             <td>The Red Army</td>
             <td>10-6</td>
             <td>62.50</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1150.76</td>
             <td>955.82</td>
         </tr>
@@ -1607,10 +1047,6 @@
             <td>Benskins</td>
             <td>6-10</td>
             <td>37.50</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>804.06</td>
             <td>905.06</td>
         </tr>
@@ -1619,10 +1055,6 @@
             <td>Sleepy Nick</td>
             <td>0-13-3</td>
             <td>00.00</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>0.00</td>
             <td>937.42</td>
         </tr>
@@ -1631,10 +1063,6 @@
             <td>Savage Jabberwalkies</td>
             <td>0-13-3</td>
             <td>00.00</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>0.00</td>
             <td>926.48</td>
         </tr>
@@ -1647,10 +1075,6 @@
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -1659,10 +1083,6 @@
             <td>Huntingtown Hurricanes</td>
             <td>15-1</td>
             <td>93.75</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1457.66</td>
             <td>849.96</td>
         </tr>
@@ -1671,10 +1091,6 @@
             <td>The Dictator</td>
             <td>13-3</td>
             <td>81.25</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1640.40</td>
             <td>817.38</td>
 
@@ -1684,10 +1100,6 @@
             <td>Benskins</td>
             <td>11-5</td>
             <td>68.75</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1388.76</td>
             <td>930.66</td>
         </tr>
@@ -1696,10 +1108,6 @@
             <td>Golden Dragon</td>
             <td>8-8</td>
             <td>50.00</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1078.06</td>
             <td>943.18</td>
         </tr>
@@ -1708,10 +1116,6 @@
             <td>The Red Army</td>
             <td>8-8</td>
             <td>50.00</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1104.00</td>
             <td>1012.92</td>
         </tr>
@@ -1720,10 +1124,6 @@
             <td>Savage Jabberwalkies</td>
             <td>6-10</td>
             <td>37.50</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>693.98</td>
             <td>965.62</td>
         </tr>
@@ -1732,10 +1132,6 @@
             <td>Sleepy Nick</td>
             <td>3-13</td>
             <td>18.75</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>369.84</td>
             <td>1114.04</td>
         </tr>
@@ -1744,10 +1140,6 @@
             <td>Krackersmadefreshdaily</td>
             <td>0-16</td>
             <td>00.00</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>0.00</td>
             <td>1098.94</td>
         </tr>
@@ -1761,10 +1153,6 @@
             <th>Team</th>
             <th>Record</th>
             <th>Winning Percentage</th>
-            <th>Early TE</th>
-            <th>Early QB</th>
-            <th>RB Heavy</th>
-            <th>Zero RB</th>
             <th>Points For</th>
             <th>Points Against</th>
         </tr>
@@ -1773,10 +1161,6 @@
             <td>The Dictator</td>
             <td>13-2</td>
             <td>86.66</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1498.90</td>
             <td>1134.40</td>
         </tr>
@@ -1785,10 +1169,6 @@
             <td>Big Ounce</td>
             <td>11-4</td>
             <td>73.33</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1359.88</td>
             <td>1124.80</td>
         </tr>
@@ -1797,10 +1177,6 @@
             <td>Venom</td>
             <td>7-8</td>
             <td>46.66</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1108.94</td>
             <td>1236.70</td>
         </tr>
@@ -1809,10 +1185,6 @@
             <td>The Red Army</td>
             <td>6-9</td>
             <td>40.00</td>
-            <td>no</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
             <td>1068.66</td>
             <td>1185.74</td>
         </tr>
@@ -1821,10 +1193,6 @@
             <td>Huntingtown Hurricanes</td>
             <td>5-9</td>
             <td>35.71</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>no</td>
             <td>1068.66</td>
             <td>1185.74</td>
         </tr>
@@ -1833,10 +1201,6 @@
             <td>Benskins</td>
             <td>2-12</td>
             <td>14.28</td>
-            <td>yes</td>
-            <td>yes</td>
-            <td>no</td>
-            <td>yes</td>
             <td>1039.98</td>
             <td>1266.14</td>
         </tr>
@@ -1844,24 +1208,8 @@
 
     </table>
 
-    <script>
-        window.onscroll = function () { myFunction() };
 
-        var navbar = document.getElementsByClassName("topnav").item(0);
-        var sticky = navbar.offsetTop;
-
-        function myFunction() {
-            if (window.pageYOffset >= sticky) {
-                navbar.classList.add("sticky")
-            } else {
-                navbar.classList.remove("sticky");
-            }
-        }
-    </script>
-
-    <footer>
-        <p><a href="./index.html"><img src=".\RFL LOGO.png" width="100px" /></a></p>
-    </footer>
+    <script src="./components/footer.js"></script>
 
 
     </p>

@@ -30,106 +30,11 @@ nav {
         padding: 0;
     }
 
-/* Style the footer */
-footer {
-    background-color: midnightblue;
-    padding: 10px;
-    text-align: center;
-    color: white;
-}
-
 .topleft {
     position: absolute;
     top: 40px;
     left: 144px;
     font-size: 18px;
-}
-
-/* Style the top navigation bar */
-.topnav {
-    background-color: #333;
-    min-height: 48px;
-}
-
-    /* Style the topnav links */
-    .topnav a {
-        float: left;
-        display: block;
-        color: #f2f2f2;
-        text-align: center;
-        padding: 14px 16px;
-        text-decoration: none;
-    }
-
-        /* Change color on hover */
-        .topnav a:hover {
-            background-color: red;
-            color: black;
-        }
-
-ul {
-    list-style-type: none;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    background-color: black;
-}
-
-li {
-    float: left;
-}
-
-.dropdown {
-    float: left;
-    overflow: hidden;
-}
-
-    .dropdown .dropbtn {
-        font-size: 16px;
-        border: none;
-        outline: none;
-        padding: 14px 16px;
-        background-color: black;
-        font-family: inherit;
-        margin: 0;
-    }
-
-    .navbar a:hover, .dropdown:hover .dropbtn {
-        background-color: red;
-    }
-
-.dropdown-content {
-    display: none;
-    position: absolute;
-    background-color: #f9f9f9;
-    min-width: 160px;
-    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-    z-index: 1;
-}
-
-    .dropdown-content a {
-        float: none;
-        color: black;
-        padding: 12px 16px;
-        text-decoration: none;
-        display: block;
-        text-align: left;
-    }
-
-        .dropdown-content a:hover {
-            background-color: #ddd;
-        }
-
-.dropdown:hover .dropdown-content {
-    display: block;
-}
-
-/* Responsive layout - when the screen is less than 400px wide, make the navigation links stack on top of each other instead of next to each other */
-@media screen and (max-width: 400px) {
-    .topnav a {
-        float: none;
-        width: 100%;
-    }
 }
 
 /* Responsive layout - makes the two columns/boxes stack on top of each other instead of next to each other, on small screens */
@@ -146,17 +51,6 @@ table {
     width: 80%;
 }
 
-#roster {
-    width: 30%;
-    font-size: 0.8rem;
-    margin-left: 72rem;
-    background-color: lightblue;
-    height: 13.5rem;
-    overflow-y: scroll;
-    position: fixed;
-    bottom: 0;
-}
-
 td, th {
     border: 1px solid #dddddd;
     text-align: left;
@@ -167,32 +61,322 @@ tr:nth-child(even) {
     background-color: #dddddd;
 }
 
-.sticky {
-    position: fixed;
-    top: 0;
-    width: 100%;
-}
-
-    .sticky + .article {
-        padding-top: 60px;
-    }
-
-button {
+/* Draft board slots */
+table button {
     width: 8.2rem;
     height: 2.7rem;
 }
 
-#playerList {
-    background-color: lightblue;
-    height: 13.5rem;
-    width: 100%;
-    overflow-y: scroll;
+/* ---------- Bottom dock: players | queue | roster ---------- */
+:root { --dock-h: min(22rem, 48vh); }
+
+body { padding-bottom: calc(var(--dock-h) + 24px); }
+
+#draftDock {
     position: fixed;
+    left: 0;
+    right: 0;
     bottom: 0;
+    z-index: 50;
+    height: var(--dock-h);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px 340px;
+    gap: 12px;
+    padding: 10px 12px 12px;
+    background: #dbe3f2;
+    border-top: 4px solid var(--rfl-red);
+    box-shadow: 0 -6px 20px rgba(15, 29, 69, .18);
 }
 
-#select {
-    width: auto;
-    height: 8rem;
-    font-size: 1rem;
+.dock-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--rfl-surface);
+    border-radius: 10px;
+    box-shadow: var(--rfl-shadow);
+    overflow: hidden;
+}
+
+.dock-panel h3 {
+    margin: 0;
+    padding: 8px 12px;
+    font-size: .95rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    border-bottom: 2px solid var(--rfl-line);
+}
+
+#q-count { color: var(--rfl-muted); font-family: var(--rfl-body); font-size: .8rem; }
+
+/* Toolbar */
+.pl-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--rfl-line);
+}
+
+.pl-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.pl-filters button {
+    padding: 4px 10px;
+    font-size: .8rem;
+    border-radius: 999px;
+}
+
+.pl-filters button.is-active { background: var(--rfl-navy); border-color: var(--rfl-navy); color: #fff; }
+
+#pl-search {
+    flex: 1 1 160px;
+    max-width: 260px;
+    padding: 5px 10px;
+    font: inherit;
+    font-size: .85rem;
+    border: 1px solid #c7d0e3;
+    border-radius: 999px;
+}
+
+#pl-status { margin-left: auto; font-size: .8rem; font-weight: 600; color: var(--rfl-muted); }
+#pl-status.is-live { color: var(--rfl-red); }
+
+/* Player rows */
+#pl-rows { flex: 1; min-height: 0; overflow-y: auto; }
+
+.pl-row {
+    display: grid;
+    grid-template-columns: 30px 48px minmax(0, 1fr) 44px 48px 40px 92px 64px;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    font-size: .88rem;
+    border-bottom: 1px solid var(--rfl-line);
+}
+
+.pl-row:hover { background: var(--rfl-zebra); }
+.pl-row.is-starred { background: #fff8e1; }
+
+.pl-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--rfl-navy) !important;
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding-top: 5px;
+    padding-bottom: 5px;
+}
+
+.pl-head span { color: #fff; }
+
+.pl-adp { color: var(--rfl-muted); font-variant-numeric: tabular-nums; }
+.pl-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-team, .pl-bye { color: var(--rfl-muted); }
+.pl-empty, .q-empty { padding: 14px; margin: 0; color: var(--rfl-muted); font-size: .85rem; }
+
+.pl-pos {
+    display: inline-block;
+    min-width: 36px;
+    padding: 1px 0;
+    border-radius: 6px;
+    font-size: .72rem;
+    font-weight: 700;
+    text-align: center;
+}
+.pos-QB  { background: #fbd5e0; color: #8a1538; }
+.pos-RB  { background: #c9efc9; color: #1d6b2a; }
+.pos-WR  { background: #cfe6fb; color: #12507f; }
+.pos-TE  { background: #ffe0b8; color: #8a4b00; }
+.pos-DST { background: #e6d3c6; color: #5b3420; }
+
+.pl-tag {
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    vertical-align: 1px;
+}
+.tag-stack    { background: #dff5e3; color: #1d6b2a; }
+.tag-handcuff { background: #ece3fb; color: #4b2a8a; }
+.tag-crowded  { background: #fff0cc; color: #7a5200; }
+
+/* Row buttons */
+.pl-star {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 1.15rem;
+    line-height: 1;
+    color: #b3bccf;
+}
+.pl-star:hover { background: none; color: #e0a800; }
+.pl-star[aria-pressed="true"] { color: #e0a800; }
+
+.pl-queue, .pl-draft, .q-btn {
+    height: 28px;
+    padding: 0 8px;
+    font-size: .78rem;
+    white-space: nowrap;
+}
+
+.pl-queue.is-queued { background: var(--rfl-zebra); border-color: var(--rfl-navy-2); color: var(--rfl-navy-2); }
+
+.pl-draft { background: var(--rfl-red); border-color: var(--rfl-red); color: #fff; }
+.pl-draft:hover { background: #a80808; border-color: #a80808; }
+
+#draftDock button:disabled,
+#draftDock button:disabled:hover {
+    background: #eef1f6;
+    border-color: #dfe5f0;
+    color: #a3acc0;
+    cursor: not-allowed;
+}
+
+/* Queue */
+#queueList { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; counter-reset: q; }
+
+#queueList li[data-name] {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    font-size: .85rem;
+    border-bottom: 1px solid var(--rfl-line);
+    counter-increment: q;
+}
+#queueList li[data-name]::before { content: counter(q); width: 14px; color: var(--rfl-muted); font-size: .75rem; }
+
+.q-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-btn { width: 28px; padding: 0; }
+
+/* Roster */
+#roster { flex: 1; min-height: 0; overflow-y: auto; }
+
+#roster table {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: .8rem;
+    display: table;
+}
+#roster th { position: sticky; top: 0; padding: 5px 8px; font-size: .68rem; }
+#roster td { padding: 4px 8px; border: 0; border-bottom: 1px solid var(--rfl-line); white-space: nowrap; }
+
+/* Narrow screens: stack the panels and let the dock scroll */
+@media (max-width: 1000px) {
+    :root { --dock-h: 55vh; }
+    #draftDock { grid-template-columns: 1fr; overflow-y: auto; }
+    #playerList { min-height: 20rem; }
+    .dock-queue, .dock-roster { overflow: visible; }
+}
+
+@media (max-width: 600px) {
+    .pl-row { grid-template-columns: 26px 40px minmax(0, 1fr) 40px 76px 56px; padding: 3px 6px; }
+    .pl-team, .pl-bye { display: none; }
+    #pl-status { margin-left: 0; width: 100%; }
+}
+
+/* ---------- Draft bar, board states ---------- */
+.draft-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 1320px; margin: 0 auto 12px; padding: 0 20px; }
+.draft-bar button { padding: 8px 18px; font-size: .95rem; }
+#start { background: var(--rfl-red); border-color: var(--rfl-red); color: #fff; }
+#start:hover { background: #a90808; }
+#start:disabled { background: #9aa3b8; border-color: #9aa3b8; cursor: default; }
+.settings-summary { color: var(--rfl-muted); font-size: .9rem; }
+.board-wrap { overflow-x: auto; padding: 4px 0 8px; }
+.board-wrap table { max-width: none; }
+.team-btn.is-mine { background: #c9d3ea; color: var(--rfl-navy); }
+.slot { font-size: .78rem; line-height: 1.15; overflow: hidden; }
+.slot.pos-QB { background: #f8c9dc; }
+.slot.pos-RB { background: #c8efc8; }
+.slot.pos-WR { background: #c9e2fb; }
+.slot.pos-TE { background: #ffd9a8; }
+.slot.pos-DST { background: #d9c2ad; }
+.slot.on-clock { outline: 3px solid var(--rfl-red); outline-offset: -3px; animation: rfl-pulse 1.2s ease-in-out infinite; }
+.slot.is-target { outline: 3px dashed var(--rfl-navy-2); outline-offset: -3px; }
+@keyframes rfl-pulse { 50% { background: var(--rfl-red-soft); } }
+@media (prefers-reduced-motion: reduce) { .slot.on-clock { animation: none; } }
+
+/* ---------- Pick clock ---------- */
+.pick-clock { font-family: var(--rfl-head); font-size: 1.35rem; font-variant-numeric: tabular-nums; color: #fff; background: var(--rfl-navy); border-radius: 8px; padding: 0 10px; min-width: 3.4em; text-align: center; }
+.pick-clock.is-low { background: var(--rfl-red); animation: rfl-blink 1s steps(2) infinite; }
+@keyframes rfl-blink { 50% { opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .pick-clock.is-low { animation: none; } }
+.pl-note { margin: 0 0 6px; font-size: .82rem; color: #8a5a00; background: #fff4d6; border-radius: 6px; padding: 4px 8px; }
+
+/* ---------- Settings dialog ---------- */
+#settingsDialog { border: 0; border-top: 5px solid var(--rfl-red); border-radius: var(--rfl-radius); box-shadow: 0 20px 60px rgba(15, 29, 69, .35); padding: 22px 26px; width: min(560px, calc(100vw - 32px)); box-sizing: border-box; color: var(--rfl-ink); }
+#settingsDialog::backdrop { background: rgba(15, 29, 69, .55); }
+#settingsDialog h2 { margin: 0 0 14px; }
+#settingsDialog label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; color: var(--rfl-muted); }
+#settingsDialog select, #settingsDialog input { font: inherit; font-weight: 400; color: var(--rfl-ink); padding: 7px 8px; border: 1px solid #c7d0e3; border-radius: 8px; }
+#settingsDialog :disabled { background: #eef1f6; color: #8790a6; }
+.set-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+#settingsDialog fieldset { border: 1px solid var(--rfl-line); border-radius: 10px; padding: 10px 14px; margin: 0; }
+#settingsDialog legend { font-weight: 600; color: var(--rfl-navy); padding: 0 4px; }
+.set-slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.set-slot span { color: var(--rfl-navy); }
+.set-bench { margin: 8px 0 0; font-size: .85rem; color: var(--rfl-muted); }
+.set-error { min-height: 1.2em; margin: 10px 0 0; color: var(--rfl-red); font-size: .85rem; }
+.set-lock-note { margin: -6px 0 12px; font-size: .85rem; background: var(--rfl-red-soft); border-radius: 8px; padding: 6px 10px; }
+.set-actions { display: flex; gap: 8px; margin-top: 12px; }
+.set-actions span { flex: 1; }
+.set-actions button { padding: 8px 16px; }
+.set-primary { background: var(--rfl-navy); color: #fff; border-color: var(--rfl-navy); }
+.set-primary:disabled { background: #9aa3b8; border-color: #9aa3b8; cursor: default; }
+@media (max-width: 600px) {
+    .set-grid { grid-template-columns: 1fr; }
+    .set-slots { grid-template-columns: repeat(3, 1fr); }
+    .set-actions { flex-wrap: wrap; }
+}
+#resetBtn:hover { background: var(--rfl-red); border-color: var(--rfl-red); }
+
+/* ---------- Dock resize handle ---------- */
+.dock-handle {
+    position: absolute;
+    top: -9px;
+    left: 0;
+    right: 0;
+    height: 14px;
+    cursor: ns-resize;
+    touch-action: none;
+    z-index: 2;
+}
+.dock-handle::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    width: 56px;
+    height: 6px;
+    margin-left: -28px;
+    border-radius: 3px;
+    background: var(--rfl-red);
+    box-shadow: 0 1px 3px rgba(15, 29, 69, .3);
+}
+.dock-handle:hover::before,
+.dock-handle.is-dragging::before { background: var(--rfl-navy); width: 80px; margin-left: -40px; }
+.dock-handle:focus-visible { outline: 3px solid var(--rfl-red); outline-offset: -3px; }
+body.dock-resizing { cursor: ns-resize; user-select: none; }
+#draftDock { box-sizing: border-box; }
+@media (max-width: 1000px) {
+    /* The dock scrolls here, which would clip a handle that sits above its edge */
+    .dock-handle { position: sticky; top: -10px; margin: -10px -12px 0; grid-column: 1 / -1; }
+}
+@media (max-width: 1000px) {
+    /* Stacked: the player list fills the dock; queue and roster scroll in below it */
+    #draftDock { grid-template-rows: 4px max(14rem, calc(var(--dock-h) - 56px)) max-content max-content; }
+    #playerList { min-height: 0; }
 }

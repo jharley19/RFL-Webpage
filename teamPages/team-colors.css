@@ -1,0 +1,259 @@
+/* Per-team color themes for the team pages.
+   Each team page sets <html data-team="..."> and loads this file after components/theme.css.
+   Colors come from the team's banner art. The theme variables keep their RFL names
+   (--rfl-navy = primary, --rfl-red = accent) so every themed component picks them up. */
+
+html[data-team] body {
+    background-image:
+        radial-gradient(1200px 500px at 50% -200px, color-mix(in srgb, var(--rfl-navy-2) 18%, transparent), transparent 70%),
+        repeating-linear-gradient(90deg, transparent 0 119px, color-mix(in srgb, var(--rfl-navy) 4%, transparent) 119px 120px);
+}
+
+html[data-team] a:hover { color: var(--team-hover); }
+
+/* Iron throne: forged charcoal + steel, lit by candle amber */
+html[data-team="dictator"] {
+    --rfl-navy: #1c1f24;
+    --rfl-navy-2: #414955;
+    --rfl-red: #e0a03a;
+    --rfl-red-soft: #fbf1dd;
+    --rfl-bg: #e9e8e5;
+    --rfl-zebra: #f5f4f1;
+    --rfl-line: #dfddd8;
+    --team-hover: #b8781a;
+}
+
+html[data-team="redArmy"] {
+    --rfl-navy: #a80000;
+    --rfl-navy-2: #cc0000;
+    --rfl-red: #ffcc00;
+    --rfl-red-soft: #fff6cc;
+    --rfl-bg: #f2e9e4;
+    --rfl-zebra: #fbf6f0;
+    --rfl-line: #eadcd5;
+    --team-hover: #b00000;
+}
+
+html[data-team="bigOunce"] {
+    --rfl-navy: #4f1414;
+    --rfl-navy-2: #7a2a2a;
+    --rfl-red: #aeaadc;
+    --rfl-red-soft: #efeefa;
+    --rfl-bg: #ebe9f4;
+    --rfl-zebra: #f5f4fb;
+    --rfl-line: #dcd9ee;
+    --team-hover: #6a62b8;
+}
+
+html[data-team="grudensPlan"] {
+    --rfl-navy: #1c1a17;
+    --rfl-navy-2: #4a443d;
+    --rfl-red: #8c8174;
+    --rfl-red-soft: #f0ece7;
+    --rfl-bg: #e9e6e2;
+    --rfl-zebra: #f6f4f1;
+    --rfl-line: #dfdad3;
+    --team-hover: #6b5f52;
+}
+
+html[data-team="marijuanas"] {
+    --rfl-navy: #00562b;
+    --rfl-navy-2: #1f7a42;
+    --rfl-red: #c5d95f;
+    --rfl-red-soft: #f3f8dc;
+    --rfl-bg: #e6f0e4;
+    --rfl-zebra: #f3f9f1;
+    --rfl-line: #d6e6d3;
+    --team-hover: #2e7d32;
+}
+
+html[data-team="hurtsHelicopter"] {
+    --rfl-navy: #3f2e2b;
+    --rfl-navy-2: #6b514c;
+    --rfl-red: #d9a21b;
+    --rfl-red-soft: #fbf2d9;
+    --rfl-bg: #ece9ee;
+    --rfl-zebra: #f6f4f7;
+    --rfl-line: #dcd8df;
+    --team-hover: #a47600;
+}
+
+html[data-team="goofyGod"] {
+    --rfl-navy: #b9273f;
+    --rfl-navy-2: #d33f58;
+    --rfl-red: #5fd653;
+    --rfl-red-soft: #e9fae6;
+    --rfl-bg: #f6e7ea;
+    --rfl-zebra: #fcf3f5;
+    --rfl-line: #efd7dc;
+    --team-hover: #2f9e2a;
+}
+
+html[data-team="mulletMan"] {
+    --rfl-navy: #0a0a0a;
+    --rfl-navy-2: #0077ad;
+    --rfl-red: #0097d9;
+    --rfl-red-soft: #e0f3fb;
+    --rfl-bg: #e4eef3;
+    --rfl-zebra: #f2f8fb;
+    --rfl-line: #d4e3ea;
+    --team-hover: #0077ad;
+}
+
+/* Night-time bedroom: twilight indigo wall + caramel mouse */
+html[data-team="sleepyNick"] {
+    --rfl-navy: #2c326b;
+    --rfl-navy-2: #525ca8;
+    --rfl-red: #d98a3d;
+    --rfl-red-soft: #fbefe0;
+    --rfl-bg: #e8e9f4;
+    --rfl-zebra: #f4f4fb;
+    --rfl-line: #dddff0;
+    --team-hover: #b0621c;
+}
+
+html[data-team="wackAttacks"] {
+    --rfl-navy: #1f5f88;
+    --rfl-navy-2: #2f7fae;
+    --rfl-red: #a2d2f0;
+    --rfl-red-soft: #e8f4fc;
+    --rfl-bg: #fbf5e2;
+    --rfl-zebra: #fffaf0;
+    --rfl-line: #ece4cc;
+    --team-hover: #1f5f88;
+}
+
+
+/* ---------- Team header: logo badge, name and stat chips in the team's colors ---------- */
+body > header.team-hero {
+    position: relative;
+    overflow: hidden;
+    margin: 0 0 28px;
+    padding: 40px 0;
+    line-height: normal;
+    color: #fff;
+    background:
+        radial-gradient(700px 320px at 82% 50%, color-mix(in srgb, var(--rfl-red) 28%, transparent), transparent 70%),
+        linear-gradient(135deg, var(--rfl-navy) 0%, var(--rfl-navy-2) 100%);
+    border-bottom: 6px solid var(--rfl-red);
+}
+
+/* Oversized, faded copy of the logo as a watermark on the right */
+.team-hero::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -30px;
+    width: 380px;
+    height: 380px;
+    transform: translateY(-50%) rotate(-8deg);
+    background: var(--team-logo) center / contain no-repeat;
+    opacity: .13;
+    filter: grayscale(1) brightness(1.6);
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+    mask-image: radial-gradient(closest-side, #000 55%, transparent);
+    pointer-events: none;
+}
+
+.team-hero-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    max-width: 1320px;
+    margin: 0 auto;
+    /* Leave room for the fixed menu button when the page is narrower than the content width */
+    padding: 0 20px 0 max(20px, calc(84px - max(0px, (100vw - 1320px) / 2)));
+    box-sizing: border-box;
+}
+
+.team-badge {
+    flex: 0 0 auto;
+    width: 156px;
+    height: 156px;
+    border-radius: 28px;
+    overflow: hidden;
+    background: #fff;
+    border: 4px solid var(--rfl-red);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35), 0 0 0 6px color-mix(in srgb, #fff 12%, transparent);
+}
+
+.team-badge img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+}
+
+.team-badge.is-emblem img { object-fit: contain; padding: 12px; box-sizing: border-box; }
+
+.team-hero-text { min-width: 0; }
+
+.team-eyebrow {
+    margin: 0 0 4px;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--rfl-red) 70%, #fff);
+}
+
+.team-hero h1.team-name {
+    margin: 0;
+    font-family: var(--rfl-head);
+    font-size: clamp(2.1rem, 5.5vw, 3.6rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow: 0 3px 14px rgba(0, 0, 0, .35);
+    overflow-wrap: anywhere;
+}
+
+.team-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.team-meta:empty { display: none; }
+
+.team-meta li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: .88rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .22);
+    backdrop-filter: blur(4px);
+}
+
+.team-meta li span {
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    opacity: .75;
+}
+
+.team-meta li.is-champ {
+    background: color-mix(in srgb, var(--rfl-red) 35%, transparent);
+    border-color: var(--rfl-red);
+}
+
+@media (max-width: 700px) {
+    body > header.team-hero { padding: 76px 0 28px; }
+    .team-hero::after { width: 260px; height: 260px; right: -60px; top: 40%; }
+    .team-hero-inner { flex-direction: column; text-align: center; gap: 18px; padding: 0 16px; }
+    .team-badge { width: 120px; height: 120px; border-radius: 22px; }
+    .team-meta { justify-content: center; }
+}

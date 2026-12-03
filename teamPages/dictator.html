@@ -1,22 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-team="dictator">
 <head>
 	<title>The Dictator</title>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../components/theme.css">
+    <link rel="stylesheet" href="./team-colors.css">
 </head>
 
 <body>
-	<header>
-		<div class="container">
-			<picture>
-				<source srcset="./teamLogos/dictatorLogo.png" media="(max-width: 800px)">
-				<source srcset="./teamBackgrounds/dictatorBackground.png" media="(max-width: 1500px)">
-				<img src="./teamBackgrounds/dictatorBackground.png" width="100%" />
-			</picture>
-		</div>
-	</header>
+	<header class="team-hero" style="--team-logo: url('./teamLogos/dictatorLogo.png')">
+        <div class="team-hero-inner">
+            <div class="team-badge is-photo"><img src="./teamLogos/dictatorLogo.png" alt="The Dictator logo"></div>
+            <div class="team-hero-text">
+                <p class="team-eyebrow">RFL Franchise</p>
+                <h1 class="team-name">The Dictator</h1>
+                <ul class="team-meta" id="team-meta" aria-label="Team summary"></ul>
+            </div>
+        </div>
+    </header>
 	<section>
 		<script>
 			window.pageVideosLabel = "Team Videos";
@@ -70,8 +73,7 @@
 <a href="https://youtu.be/xk-7IEV-u1g">2017 Fantasy Football Champion</a>
 <video width="320" height="240" controls><source src="C:\Users\jharl\OneDrive\Documents\Website\FABIANO.mov"></video>`;
 		</script>
-		<div id="topnav-container"></div>
-		<script src="./nav.js"></script>
+		<script src="../components/sidenav.js"></script>
 		<nav id="nav">
 			<h3>Roster</h3>
 
@@ -79,10 +81,6 @@
 		</nav>
 
 		<article id="article">
-			<video id="video1" width="320" height="240" onclick="playPause()" autoplay>
-				<source src="./Dictator Vid.mp4" type="video/mp4">
-				Your browser does not support the video tag.
-			</video>
 				<h1>Basic Information</h1>
                 <div id="team-info"></div>
 
@@ -231,33 +229,11 @@
 				</p>
 		</article>
 	</section>
-	<script>
-		window.onscroll = function() {myFunction()};
-		var navbar = document.getElementsByClassName("topnav").item(0);
-		var sticky = navbar.offsetTop;
-        var myVideo = document.getElementById("video1"); 
-
-		function playPause() { 
-			if (myVideo.paused) 
-				myVideo.play(); 
-			else 
-				myVideo.pause(); 
-			} 
-
-		function myFunction() {
-			if (window.pageYOffset >= sticky) {
-				navbar.classList.add("sticky")
-			} else {
-				navbar.classList.remove("sticky");
-			}
-		}
-	</script>
-	<footer>
-		<p><a href="../index.html"><img src="../RFL LOGO.png" width="100px" /></a></p>
-	</footer>
+	<script src="../components/footer.js"></script>
 <script src="../data/teams.js"></script>
         <script>
             RFL.ready.then(function () {
+                RFL.renderTeamHeader(document.getElementById('team-meta'), 'dictator');
                 RFL.renderTeamInfo(document.getElementById('team-info'), 'dictator');
                 RFL.renderRoster(document.getElementById('team-roster'), 'dictator');
             });

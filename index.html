@@ -15,127 +15,6 @@
             background-color: white;
         }
 
-		/* Header/Blog Title */
-        #header {
-            
-            
-            background: black;
-        }
-
-			#header h1 {
-				font-size: 50px;
-			}
-
-		/* Style the top navigation bar */
-		.topnav {
-			background-color: #333;
-			min-height: 48px;
-		}
-
-			/* Style the topnav links */
-			.topnav a {
-				float: left;
-				display: block;
-				color: white;
-				text-align: center;
-				padding: 14px 16px;
-				text-decoration: none;
-			}
-
-				/* Change color on hover */
-				.topnav a:hover {
-					background-color: red;
-					color: black;
-				}
-
-		ul {
-			list-style-type: none;
-			margin: 0;
-			padding: 0;
-			overflow: hidden;
-			background-color: black;
-		}
-
-		li {
-			float: left;
-		}
-            li a, .dropbtn {
-                display: inline-block;
-                color: white;
-                text-align: center;
-                padding: 14px 16px;
-                text-decoration: none;
-            }
-                li a:hover, .dropdown:hover .dropbtn {
-                    background-color: red;
-                }
-
-		.dropdown {
-			float: left;
-			overflow: hidden;
-		}
-
-			.dropdown .dropbtn {
-				font-size: 16px;
-				border: none;
-				outline: none;
-				color: white;
-				padding: 14px 16px;
-				background-color: black;
-				font-family: inherit;
-				margin: 0;
-			}
-
-			.navbar a:hover, .dropdown:hover .dropbtn {
-				background-color: red;
-			}
-
-		.dropdown-content {
-			display: none;
-			position: absolute;
-			background-color: #f9f9f9;
-			min-width: 160px;
-			box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-			z-index: 1;
-		}
-
-			.dropdown-content a {
-				float: none;
-				color: black;
-				padding: 12px 16px;
-				text-decoration: none;
-				display: block;
-				text-align: left;
-			}
-
-				.dropdown-content a:hover {
-					background-color: #ddd;
-				}
-
-		.dropdown:hover .dropdown-content {
-			display: block;
-		}
-		/* Style the footer */
-		footer {
-			background-color: midnightblue;
-			padding: 10px;
-			text-align: center;
-			color: white;
-		}
-
-		.topleft {
-			position: absolute;
-			top: 50px;
-			left: 128px;
-			font-size: 18px;
-		}
-
-		.topright {
-			position: absolute;
-			top: 32px;
-			right: 20px;
-		}
-
 		/* Create two columns/boxes that floats next to each other */
         #aside {
             float: left;
@@ -175,39 +54,30 @@
 			#article, .footer {
                 width: 100%;
             }
-			.topright {
-				display: none;
-			}
-            .topleft {
-                width: 30%;
-                top: 80px;
-                left: 5px;
-            }
         }
 
-		.sticky {
-			position: fixed;
-			top: 0;
-			width: 97.6%;
-		}
-
-			.sticky + #article {
-				padding-top: 60px;
-			}
 	</style>
+    <link rel="stylesheet" href="./components/theme.css">
 </head>
 
 <body>
-	<div id="header">
-		<!--<h1 style="color:white;">The RFL</h1>
-	<p style="color:white;"><i>The Greatest Fantasy Football League Ever.</i></p>
-	<div class="topleft"><img src=".\RFL LOGO.png" style="width:35%;" /></div>
-	<div class="topright"><img src=".\players.png" style="width:74.4%;" /></div>-->
-	    <img src=".\RFL background.png" width="100%" />
-	</div>
+	<header class="site-hero">
+		<div class="site-hero-inner">
+			<img class="site-shield" src="./RFL%20LOGO.png" alt="RFL shield logo">
+			<div class="site-hero-text">
+				<h1 class="site-title">The RFL</h1>
+				<p class="site-tagline">The Greatest Fantasy Football League Ever.</p>
+				<ul class="site-meta" aria-label="League summary">
+					<li><span>Est.</span>2013</li>
+					<li><span>Teams</span>10</li>
+					<li><span>Seasons</span>13</li>
+					<li class="is-champ"><span>2025 Champion</span>&#127942; Maryland Marijuanas</li>
+				</ul>
+			</div>
+		</div>
+	</header>
 	<section>
-		<div id="topnav-container"></div>
-		<script src="nav.js"></script>
+		<script src="./components/sidenav.js"></script>
 
 		<aside id="aside">
 			<p>	<h3>2025 League Standings</h3> </p>
@@ -410,24 +280,8 @@
 			</p>
 	</section>
 
-	<script>
-		window.onscroll = function() {myFunction()};
 
-		var navbar = document.getElementsByClassName("topnav").item(0);
-		var sticky = navbar.offsetTop;
-
-		function myFunction() {
-		if (window.pageYOffset >= sticky) {
-		navbar.classList.add("sticky")
-		} else {
-		navbar.classList.remove("sticky");
-		}
-		}
-	</script>
-
-	<footer>
-		<p><a href="#header"><img src=".\RFL LOGO.png" width="100px" /></a></p>
-	</footer>
+	<script src="./components/footer.js"></script>
 </body>
 
 
