@@ -4,6 +4,12 @@
 (function () {
     var script = document.currentScript;
     var root = script.src.replace(/components\/footer\.js(\?.*)?$/, '');
+    // League pages show their league's logo in place of the RFL one
+    var leagueLogo = (function () {
+        var m = location.pathname.match(/\/(rpl|dynasty|rhl)\//);
+        var files = { rpl: 'rpl/rpl-logo.png', dynasty: 'dynasty/dynasty-logo.png', rhl: 'rhl/rhl-logo.png' };
+        return m ? root + files[m[1]] : root + 'RFL%20LOGO.png';
+    })();
 
     var css =
         ':where(footer.rfl-footer){background-color:midnightblue;padding:10px;text-align:center;color:white;clear:both}' +
@@ -17,7 +23,7 @@
     var footer = document.createElement('footer');
     footer.className = 'rfl-footer';
     footer.innerHTML =
-        '<p><a href="' + root + 'index.html"><img src="' + root + 'RFL%20LOGO.png" alt="RFL home" width="100" /></a></p>';
+        '<p><a href="' + root + 'index.html"><img src="' + leagueLogo + '" alt="RFL home" width="100" /></a></p>';
 
     script.parentNode.insertBefore(footer, script);
 })();

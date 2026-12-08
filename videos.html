@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>RFL Videos</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="./components/theme.css">
+    <link rel="stylesheet" href="./components/videos.css">
+</head>
+
+<body>
+    <header>
+        <div class="topleft"><img src="./RFL%20LOGO.png" width="100px" alt="" /></div>
+
+        <h2 style="color:white;">RFL Videos</h2>
+    </header>
+
+    <script src="./components/sidenav.js"></script>
+
+    <main class="vd-page">
+        <div class="vd-bar">
+            <div class="vd-row">
+                <label class="sr-only" for="vd-search">Search videos</label>
+                <input class="vd-search" id="vd-search" type="search" placeholder="Search videos" autocomplete="off">
+                <span class="vd-count" id="vd-count" aria-live="polite"></span>
+            </div>
+            <div class="vd-chips" id="vd-chips" role="group" aria-label="Filter videos"></div>
+        </div>
+
+        <ul class="vd-grid" id="vd-grid" aria-label="Videos, newest first"></ul>
+    </main>
+
+    <dialog class="vd-dialog" id="vd-dialog" aria-labelledby="vd-dialog-title">
+        <iframe class="vd-frame" id="vd-frame" title="Video player" src="about:blank"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>
+        <div class="vd-dialog-bar">
+            <div class="vd-dialog-text">
+                <h3 class="vd-dialog-title" id="vd-dialog-title"></h3>
+                <p class="vd-dialog-meta" id="vd-dialog-meta"></p>
+            </div>
+            <a class="vd-dialog-open" id="vd-dialog-open" href="#" target="_blank" rel="noopener">Watch on YouTube &#8599;</a>
+            <form method="dialog"><button class="vd-dialog-close" type="submit">Close</button></form>
+        </div>
+    </dialog>
+
+    <script src="./components/videos.js"></script>
+    <script>
+        RFLVideos.init({
+            search: document.getElementById('vd-search'),
+            count: document.getElementById('vd-count'),
+            chips: document.getElementById('vd-chips'),
+            grid: document.getElementById('vd-grid'),
+            dialog: document.getElementById('vd-dialog'),
+            frame: document.getElementById('vd-frame'),
+            title: document.getElementById('vd-dialog-title'),
+            meta: document.getElementById('vd-dialog-meta'),
+            open: document.getElementById('vd-dialog-open')
+        });
+    </script>
+    <script src="./components/footer.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-league="dynasty">
+<head>
+    <title>RFL Dynasty Records</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="./dynasty.css">
+    <link rel="stylesheet" href="../components/theme.css">
+</head>
+
+<body>
+    <header>
+        <div class="topleft"><img src="./dynasty-logo.png" width="100px" alt="" /></div>
+
+        <h2 style="color:white;">RFL Dynasty Records</h2>
+    </header>
+
+    <script src="../components/sidenav.js"></script>
+
+    <p class="dy-note"><span id="dy-updated"></span> Season records use completed seasons; weekly records use regular-season games. Places 5&ndash;10 follow the regular-season seed.</p>
+    <main class="records" id="dy-records"></main>
+    <main class="records">
+        <section>
+            <h2>League Awards</h2>
+            <div class="grid dy-awards">
+                <table>
+                    <tr>
+                        <th>Best Undrafted Pickup</th>
+                        <th>Player</th>
+                        <th>Finish</th>
+                        <th>Year</th>
+                    </tr>
+                    <tr>
+                        <td>Anchorage Avalanche</td>
+                        <td>Harold Fannin</td>
+                        <td>TE5</td>
+                        <td>2025</td>
+                    </tr>
+                    <tr>
+                        <td>LA Crips</td>
+                        <td>Jauan Jennings</td>
+                        <td>WR25</td>
+                        <td>2024</td>
+                    </tr>
+                    <tr>
+                        <td>Tallahassee Thunder</td>
+                        <td>Puka Nacua</td>
+                        <td>WR5</td>
+                        <td>2023</td>
+                    </tr>
+                </table>
+                <table>
+                    <tr>
+                        <th>Biggest Draft Steal</th>
+                        <th>Player</th>
+                        <th>Round</th>
+                        <th>Year</th>
+                    </tr>
+                    <tr>
+                        <td>Honolulu Hippies</td>
+                        <td>Tyler Shough</td>
+                        <td>3</td>
+                        <td>2025</td>
+                    </tr>
+                    <tr>
+                        <td>LA Crips</td>
+                        <td>Bo Nix</td>
+                        <td>1</td>
+                        <td>2024</td>
+                    </tr>
+                    <tr>
+                        <td>LA Crips</td>
+                        <td>Tank Dell</td>
+                        <td>4</td>
+                        <td>2023</td>
+                    </tr>
+                </table>
+                <table>
+                    <tr>
+                        <th>Biggest Trade Rape</th>
+                        <th>Trade</th>
+                        <th>Victim</th>
+                        <th>Year</th>
+                    </tr>
+                    <tr>
+                        <td>Satans Kingdom Demogorgons</td>
+                        <td>2025 2nd (R.Harvey) for C.Kupp and J.Sanders</td>
+                        <td>Indianapolis Longhorns</td>
+                        <td>2025</td>
+                    </tr>
+                    <tr>
+                        <td>Honolulu Hippies</td>
+                        <td>T.Higgins for 2024 2nd (L.McCaffery)</td>
+                        <td>Alabama Outlaws</td>
+                        <td>2024</td>
+                    </tr>
+                    <tr>
+                        <td>Anchorage Avalanche</td>
+                        <td>C.Olave for J.Mingo and K.Boutte</td>
+                        <td>Indianapolis Longhorns</td>
+                        <td>2023</td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="./dynasty.js"></script>
+    <script>
+        Dynasty.ready.then(function () {
+            Dynasty.renderUpdated(document.getElementById('dy-updated'));
+            Dynasty.renderRecords(document.getElementById('dy-records'));
+        });
+    </script>
+    <script src="../components/footer.js"></script>
+</body>
+</html>
