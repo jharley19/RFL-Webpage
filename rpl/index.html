@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" data-league="rpl">
+<head>
+    <title>The RPL</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="./rpl.css">
+    <link rel="stylesheet" href="../components/theme.css">
+</head>
+
+<body>
+    <header class="site-hero">
+        <div class="site-hero-inner">
+            <img class="site-shield" src="./rpl-logo.png" alt="The RPL logo">
+            <div class="site-hero-text">
+                <h1 class="site-title">The RPL</h1>
+                <p class="site-tagline">Fantasy football with a Premier League table.</p>
+                <ul class="site-meta" aria-label="League summary" id="home-meta"></ul>
+            </div>
+        </div>
+    </header>
+    <section>
+        <script src="../components/sidenav.js"></script>
+
+        <aside id="aside">
+            <h3 id="home-standings-head">Standings</h3>
+            <ol class="team-list" id="home-standings"></ol>
+        </aside>
+
+        <article id="article">
+            <h1>Welcome to The RPL!</h1>
+            <p id="home-about"></p>
+            <div class="lh-links" role="navigation" aria-label="The RPL pages"><a class="lh-link" href="./standings.html">Standings</a><a class="lh-link" href="./records.html">Records</a></div>
+
+            <h3 class="tl-head">Champions</h3>
+            <ol class="team-list is-champs" id="home-champs"></ol>
+        </article>
+    </section>
+
+    <script src="./rpl.js"></script>
+    <script>
+        RPL.ready.then(function (L) {
+            L.renderHome({
+                meta: document.getElementById('home-meta'),
+                standingsHead: document.getElementById('home-standings-head'),
+                standings: document.getElementById('home-standings'),
+                champs: document.getElementById('home-champs'),
+                about: document.getElementById('home-about')
+            });
+        });
+    </script>
+    <script src="../components/footer.js"></script>
+</body>
+</html>
