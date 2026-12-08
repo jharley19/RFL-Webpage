@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" data-league="rhl">
+<head>
+    <title>RHL Standings</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="./rhl.css">
+    <link rel="stylesheet" href="../components/theme.css">
+</head>
+
+<body>
+    <header>
+        <div class="topleft"><img src="./rhl-logo.png" width="100px" alt="" /></div>
+
+        <h2 style="color:white;">RHL Standings</h2>
+    </header>
+
+    <script src="../components/sidenav.js"></script>
+
+    <p class="rhl-note" id="rhl-updated"></p>
+    <div class="year-jump" role="navigation" aria-label="Jump to season" id="rhl-jump"></div>
+    <div id="rhl-standings"></div>
+
+    <script src="./rhl.js"></script>
+    <script>
+        RHL.ready.then(function () {
+            RHL.renderUpdated(document.getElementById('rhl-updated'));
+            RHL.renderStandings(document.getElementById('rhl-jump'), document.getElementById('rhl-standings'));
+            if (location.hash) { var el = document.querySelector(location.hash); if (el) { el.scrollIntoView(); } }
+        });
+    </script>
+    <script src="../components/footer.js"></script>
+</body>
+</html>

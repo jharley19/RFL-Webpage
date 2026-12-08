@@ -13,11 +13,11 @@
         return { key: key, label: label, icon: icon, test: function (n) { return re.test(n); } };
     }
     var TROPHY_CATS = [
-        cat('season', 'Season Honors', '&#129351;', /First Place|Highest Scoring|Most Points|Comeback/i),
+        cat('games', 'Big Games', '&#128293;', /Performance|Week High/i),
+        cat('season', 'Season Honors', '&#129351;', /First Place|Highest Scoring|Most Points|Comeback|Runner-Up|Third Place/i),
         cat('bowls', 'Bowl Games', '&#127944;', /Bowl/i),
-        cat('shame', 'Hall of Shame', '&#129313;', /Last Place|Worst Draft|Draft Bust/i),
+        cat('shame', 'Hall of Shame', '&#129313;', /Last Place|Worst Draft|Draft Bust|Fewest Points|Week Low/i),
         cat('draft', 'Draft &amp; Moves', '&#128203;', /Draft|Pickup|Trade/i),
-        cat('games', 'Big Games', '&#128293;', /Performance/i),
         cat('media', 'Media', '&#127916;', /Video/i),
         cat('other', 'Other', '&#11088;', /./)
     ];
@@ -83,43 +83,88 @@
                 chip('Playoffs', t.playoffPct);
         },
         // Trophy case: awards grouped by category, one tile per award with its years
+        // Awards as {name: [years]} from "2024 Best Draft" strings. dynasty: true keeps only the
+        // "(Dynasty)" awards (without the tag), false drops them, undefined keeps both.
+        awards: function (id, dynasty) {
+            var t = RFL.team(id), byName = {};
+            ((t && t.awards) || []).forEach(function (a) {
+                var m = /^(\d{4})\s+(.+)$/.exec(String(a).trim());
+                if (!m) { return; }
+                var isDy = /\s*\(Dynasty\)$/.test(m[2]);
+                if (dynasty === true && !isDy) { return; }
+                var name = m[2] === 'First Place Regular Season' ? 'Regular Season First Place' : m[2];
+                if (dynasty === true) { name = name.replace(/\s*\(Dynasty\)$/, ''); }
+                (byName[name] = byName[name] || []).push(+m[1]);
+            });
+            return byName;
+        },
         renderTrophyCase: function (el, id) {
             var t = RFL.team(id);
             if (!el || !t) { return; }
-            var byName = {};
-            (t.awards || []).forEach(function (a) {
-                var m = /^(\d{4})\s+(.+)$/.exec(String(a).trim());
-                if (!m) { return; }
-                var name = m[2] === 'First Place Regular Season' ? 'Regular Season First Place' : m[2];
-                (byName[name] = byName[name] || []).push(+m[1]);
+            RFL.renderTrophies(el, t.championships || [], RFL.awards(id));
+        },
+        // Season awards for one team from finished seasons, for the Dynasty, RPL and RHL pages.
+        // seasons: [{label, rows, weeks}] where rows are standings ({place, seed, pf, mine}) and weeks,
+        // optional, are regular-season team scores ({pts, mine}). Ties share an award.
+        // Returns {titles: [labels], awards: {name: [labels]}}.
+        seasonAwards: function (seasons) {
+            var by = {}, titles = [];
+            var add = function (name, y) { (by[name] = by[name] || []).push(y); };
+            var tops = function (list, val, dir) {
+                var v = list.reduce(function (m, x) { return dir > 0 ? Math.max(m, val(x)) : Math.min(m, val(x)); }, dir > 0 ? -Infinity : Infinity);
+                return list.filter(function (x) { return val(x) === v; }).some(function (x) { return x.mine; });
+            };
+            var pf = function (r) { return r.pf; }, pts = function (g) { return g.pts; };
+            seasons.forEach(function (s) {
+                var y = s.label, rows = s.rows, me = rows.filter(function (r) { return r.mine; })[0];
+                if (!me) { return; }
+                if (me.place === 1) { titles.push(y); }
+                if (me.place === 2) { add('Runner-Up', y); }
+                if (me.place === 3) { add('Third Place', y); }
+                if (me.place === rows.length) { add('Last Place', y); }
+                if (me.seed === 1) { add('Regular Season First Place', y); }
+                if (tops(rows, pf, 1)) { add('Highest Scoring Team', y); }
+                if (tops(rows, pf, -1)) { add('Fewest Points For', y); }
+                if (s.weeks && s.weeks.length) {
+                    if (tops(s.weeks, pts, 1)) { add('Week High Score', y); }
+                    if (tops(s.weeks, pts, -1)) { add('Week Low Score', y); }
+                }
             });
+            return { titles: titles, awards: by };
+        },
+        // Draws a trophy case: championship banners, then one card per award category
+        renderTrophies: function (el, championships, byName) {
+            if (!el) { return; }
             var groups = TROPHY_CATS.map(function (c) { return { cat: c, items: [] }; });
             Object.keys(byName).forEach(function (name) {
                 var g = groups.filter(function (g) { return g.cat.test(name); })[0] || groups[groups.length - 1];
-                g.items.push({ name: name, years: byName[name].sort(function (a, b) { return b - a; }) });
+                g.items.push({ name: name, years: byName[name].slice().sort(function (a, b) { return String(b).localeCompare(String(a)); }) });
             });
-            var tile = function (cls, icon, name, years) {
-                return '<li class="tc-tile ' + cls + '">' +
-                    '<span class="tc-icon" aria-hidden="true">' + icon + '</span>' +
-                    '<span class="tc-name">' + name + '</span>' +
-                    (years.length > 1 ? '<span class="tc-count" aria-label="' + years.length + ' times">&times;' + years.length + '</span>' : '') +
-                    '<span class="tc-years">' + years.join(' &middot; ') + '</span></li>';
-            };
-            var titles = (t.championships || []).slice().sort(function (a, b) { return b - a; });
+            var titles = championships.slice().sort(function (a, b) { return String(b).localeCompare(String(a)); });
             var total = Object.keys(byName).reduce(function (n, k) { return n + byName[k].length; }, 0);
             var html = '<p class="tc-summary">' +
                 (titles.length ? '<strong>' + titles.length + '</strong> championship' + (titles.length > 1 ? 's' : '') + ' &middot; ' : '') +
                 '<strong>' + total + '</strong> award' + (total === 1 ? '' : 's') + '</p>';
+            // Championships hang as banners, one per title
             if (titles.length) {
-                html += '<ul class="tc-grid tc-champ-row">' + tile('tc-champ', '&#127942;', 'League Champion', titles) + '</ul>';
+                html += '<ul class="tc-banners" aria-label="Championships">' + titles.map(function (y) {
+                    return '<li class="tc-banner"><span class="tc-banner-icon" aria-hidden="true">&#127942;</span>' +
+                        '<span class="tc-banner-year">' + y + '</span><span class="tc-banner-label">League Champion</span></li>';
+                }).join('') + '</ul>';
             }
+            // Every other award: one card per category, one line per award with its years as pills
             groups.sort(function (a, b) { return TROPHY_ORDER.indexOf(a.cat.key) - TROPHY_ORDER.indexOf(b.cat.key); });
-            groups.forEach(function (g) {
-                if (!g.items.length) { return; }
-                g.items.sort(function (a, b) { return b.years.length - a.years.length || b.years[0] - a.years[0]; });
-                html += '<section class="tc-group tc-' + g.cat.key + '"><h3>' + g.cat.label + '</h3><ul class="tc-grid">' +
-                    g.items.map(function (i) { return tile('', g.cat.icon, i.name, i.years); }).join('') + '</ul></section>';
-            });
+            var cards = groups.filter(function (g) { return g.items.length; }).map(function (g) {
+                g.items.sort(function (a, b) { return b.years.length - a.years.length || String(b.years[0]).localeCompare(String(a.years[0])); });
+                var n = g.items.reduce(function (k, i) { return k + i.years.length; }, 0);
+                return '<section class="tc-card tc-' + g.cat.key + '"><h3><span class="tc-card-icon" aria-hidden="true">' + g.cat.icon + '</span>' +
+                    g.cat.label + '<span class="tc-card-count">' + n + '</span></h3><ul class="tc-list">' +
+                    g.items.map(function (i) {
+                        return '<li><span class="tc-award">' + i.name + '</span><span class="tc-years">' +
+                            i.years.map(function (y) { return '<span class="tc-year">' + y + '</span>'; }).join('') + '</span></li>';
+                    }).join('') + '</ul></section>';
+            }).join('');
+            if (cards) { html += '<div class="tc-cards">' + cards + '</div>'; }
             if (!titles.length && !total) { html = '<p class="tc-empty">No hardware yet.</p>'; }
             el.innerHTML = html;
         },

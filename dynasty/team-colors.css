@@ -1,0 +1,124 @@
+/* Per-team color themes for the Dynasty team pages.
+   dynasty/team.html sets <html data-team="dy-{slug}"> and loads this file after
+   teamPages/team-colors.css. Colors are picked from each team's Sleeper logo.
+   Variable names match the redraft themes (--rfl-navy = primary, --rfl-red = accent). */
+
+/* Alabama Outlaws: black-and-white gunslinger, yellow eye */
+html[data-team="dy-alabama-outlaws"] {
+    --rfl-navy: #1d1d1f;
+    --rfl-navy-2: #4a4a4f;
+    --rfl-red: #d4b000;
+    --rfl-red-soft: #faf3cf;
+    --rfl-bg: #ebebea;
+    --rfl-zebra: #f6f6f4;
+    --rfl-line: #deddda;
+    --team-hover: #9c8200;
+}
+
+/* Albuquerque Blue Skies: lake-and-sky blue, black tee */
+html[data-team="dy-albuquerque-blue-skies"] {
+    --rfl-navy: #1f5f93;
+    --rfl-navy-2: #4a8cc2;
+    --rfl-red: #1b1b1b;
+    --rfl-red-soft: #e3eef8;
+    --rfl-bg: #e7eef4;
+    --rfl-zebra: #f3f7fb;
+    --rfl-line: #d6e2ec;
+    --team-hover: #1f5f93;
+}
+
+/* Anchorage Avalanche: royal blue disc, white snow, ice */
+html[data-team="dy-anchorage-avalanche"] {
+    --rfl-navy: #1f47c9;
+    --rfl-navy-2: #4a6fe0;
+    --rfl-red: #9fd6ff;
+    --rfl-red-soft: #e6f4ff;
+    --rfl-bg: #e8ecf7;
+    --rfl-zebra: #f3f6fc;
+    --rfl-line: #d7def0;
+    --team-hover: #1739a6;
+}
+
+/* Blacksburg Chokers: Capitals navy, red and silver */
+html[data-team="dy-blacksburg-chokers"] {
+    --rfl-navy: #041e42;
+    --rfl-navy-2: #23406e;
+    --rfl-red: #c8102e;
+    --rfl-red-soft: #fbe3e7;
+    --rfl-bg: #e8eaee;
+    --rfl-zebra: #f4f5f8;
+    --rfl-line: #dadde4;
+    --team-hover: #c8102e;
+}
+
+/* Honolulu Hippies: palm green on cream, sand gold */
+html[data-team="dy-honolulu-hippies"] {
+    --rfl-navy: #3d5a2a;
+    --rfl-navy-2: #5f7f47;
+    --rfl-red: #c9a96a;
+    --rfl-red-soft: #f6efdf;
+    --rfl-bg: #eef0e6;
+    --rfl-zebra: #f7f8f1;
+    --rfl-line: #dfe3d2;
+    --team-hover: #2f4720;
+}
+
+/* Indianapolis Longhorns: bull red, silver horns */
+html[data-team="dy-indianapolis-longhorns"] {
+    --rfl-navy: #a3121c;
+    --rfl-navy-2: #cc2a2a;
+    --rfl-red: #a7adb4;
+    --rfl-red-soft: #eef0f2;
+    --rfl-bg: #f2e8e7;
+    --rfl-zebra: #fbf5f4;
+    --rfl-line: #eadad8;
+    --team-hover: #8a0f17;
+}
+
+/* Knoxville Nickies: Tennessee orange beanie, warm brown */
+html[data-team="dy-knoxville-nickies"] {
+    --rfl-navy: #d6500f;
+    --rfl-navy-2: #f07a2c;
+    --rfl-red: #5b3a29;
+    --rfl-red-soft: #fdeadd;
+    --rfl-bg: #f5ebe3;
+    --rfl-zebra: #fcf6f1;
+    --rfl-line: #ecdccf;
+    --team-hover: #b3420b;
+}
+
+/* Los Angeles Crips: sign blue and white */
+html[data-team="dy-los-angeles-crips"] {
+    --rfl-navy: #0b4ea2;
+    --rfl-navy-2: #2f6fc4;
+    --rfl-red: #8fc1ff;
+    --rfl-red-soft: #e5f0ff;
+    --rfl-bg: #e7ecf5;
+    --rfl-zebra: #f3f6fb;
+    --rfl-line: #d6deec;
+    --team-hover: #0b4ea2;
+}
+
+/* Satan's Kingdom Demogorgon: Upside Down slate, flesh red */
+html[data-team="dy-satans-kingdom-demogorgon"] {
+    --rfl-navy: #1f2b2e;
+    --rfl-navy-2: #3e5358;
+    --rfl-red: #a3313f;
+    --rfl-red-soft: #f6e1e3;
+    --rfl-bg: #e6e9e9;
+    --rfl-zebra: #f3f5f5;
+    --rfl-line: #d8dddd;
+    --team-hover: #a3313f;
+}
+
+/* Tallahassee Thunder: black jerseys, red-orange, white */
+html[data-team="dy-tallahassee-thunder"] {
+    --rfl-navy: #161616;
+    --rfl-navy-2: #3c3c3c;
+    --rfl-red: #e8471b;
+    --rfl-red-soft: #fde5dc;
+    --rfl-bg: #ebe9e8;
+    --rfl-zebra: #f6f5f4;
+    --rfl-line: #dedad8;
+    --team-hover: #c63a12;
+}

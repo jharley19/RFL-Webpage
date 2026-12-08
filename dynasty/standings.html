@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" data-league="dynasty">
+<head>
+    <title>RFL Dynasty Standings</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="./dynasty.css">
+    <link rel="stylesheet" href="../components/theme.css">
+</head>
+
+<body>
+    <header>
+        <div class="topleft"><img src="./dynasty-logo.png" width="100px" alt="" /></div>
+
+        <h2 style="color:white;">RFL Dynasty Standings</h2>
+    </header>
+
+    <script src="../components/sidenav.js"></script>
+
+    <p class="dy-note" id="dy-updated"></p>
+    <div class="year-jump" role="navigation" aria-label="Jump to season" id="dy-jump"></div>
+    <div id="dy-standings"></div>
+
+    <script src="./dynasty.js"></script>
+    <script>
+        Dynasty.ready.then(function () {
+            Dynasty.renderUpdated(document.getElementById('dy-updated'));
+            Dynasty.renderStandings(document.getElementById('dy-jump'), document.getElementById('dy-standings'));
+            if (location.hash) { var el = document.querySelector(location.hash); if (el) { el.scrollIntoView(); } }
+        });
+    </script>
+    <script src="../components/footer.js"></script>
+</body>
+</html>

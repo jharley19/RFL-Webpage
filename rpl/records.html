@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-league="rpl">
+<head>
+    <title>RPL Records</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="./rpl.css">
+    <link rel="stylesheet" href="../components/theme.css">
+</head>
+
+<body>
+    <header>
+        <div class="topleft"><img src="./rpl-logo.png" width="100px" alt="" /></div>
+
+        <h2 style="color:white;">RPL Records</h2>
+    </header>
+
+    <script src="../components/sidenav.js"></script>
+
+    <p class="rpl-note"><span id="rpl-updated"></span> All-time and season records come from Sleeper and use each manager&rsquo;s current team name. Sleeper doesn&rsquo;t publish weekly soccer scores, so single-week records are kept by hand.</p>
+    <main class="records" id="rpl-records"></main>
+    <main class="records">
+        <section>
+            <h2>Single Week</h2>
+            <div class="grid rpl-awards">
+                <table>
+                    <tr>
+                        <th>Most Points, Team</th>
+                        <th>Pts</th>
+                        <th>Season</th>
+                    </tr>
+                    <tr>
+                        <td><a href="./team.html?t=melissa-s-plan">Melissa&rsquo;s Plan</a> <small>(GW 35)</small></td>
+                        <td>162.50</td>
+                        <td>2025/26</td>
+                    </tr>
+                </table>
+                <table>
+                    <tr>
+                        <th>Most Points, Player</th>
+                        <th>Team</th>
+                        <th>Pts</th>
+                        <th>Season</th>
+                    </tr>
+                    <tr>
+                        <td>Jurri&euml;n Timber</td>
+                        <td><a href="./team.html?t=carrick-s-red-army">Carrick&rsquo;s Red Army</a></td>
+                        <td>45.00</td>
+                        <td>2025/26</td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="./rpl.js"></script>
+    <script>
+        RPL.ready.then(function () {
+            RPL.renderUpdated(document.getElementById('rpl-updated'));
+            RPL.renderRecords(document.getElementById('rpl-records'));
+        });
+    </script>
+    <script src="../components/footer.js"></script>
+</body>
+</html>

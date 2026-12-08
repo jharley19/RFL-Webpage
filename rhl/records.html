@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" data-league="rhl">
+<head>
+    <title>RHL Records</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="./rhl.css">
+    <link rel="stylesheet" href="../components/theme.css">
+</head>
+
+<body>
+    <header>
+        <div class="topleft"><img src="./rhl-logo.png" width="100px" alt="" /></div>
+
+        <h2 style="color:white;">RHL Records</h2>
+    </header>
+
+    <script src="../components/sidenav.js"></script>
+
+    <p class="rhl-note"><span id="rhl-updated"></span> Records come from ESPN. Weekly records use regular-season matchups only, since playoff rounds last two weeks. Fewest points only counts finished seasons.</p>
+    <main class="records" id="rhl-records"></main>
+
+    <script src="./rhl.js"></script>
+    <script>
+        RHL.ready.then(function () {
+            RHL.renderUpdated(document.getElementById('rhl-updated'));
+            RHL.renderRecords(document.getElementById('rhl-records'));
+        });
+    </script>
+    <script src="../components/footer.js"></script>
+</body>
+</html>
